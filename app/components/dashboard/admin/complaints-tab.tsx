@@ -3,6 +3,7 @@ import * as React from 'react';
 import { Link } from 'react-router';
 
 import { TablePagination } from '@/components/shared/table-pagination';
+import { TicketStatusBadge } from '@/components/shared/ticket-status-badge';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -33,7 +34,6 @@ import {
 import { useTicketTablePagination } from '@/hooks/use-ticket-table-pagination';
 
 import {
-  ADMIN_STATUS_META,
   type AdminTicketStatus,
   type DashboardTicketItem,
   computeTicketStatusCounts,
@@ -326,7 +326,6 @@ export function ComplaintsTab({ tickets }: ComplaintsTabProps) {
               </thead>
               <tbody className="divide-warm-200/80 divide-y">
                 {paginatedItems.map((ticket) => {
-                  const status = ADMIN_STATUS_META[ticket.status];
                   const detailHref = `/dashboard/complaints/${ticket.ticketNumber}`;
 
                   return (
@@ -385,13 +384,7 @@ export function ComplaintsTab({ tickets }: ComplaintsTabProps) {
                       </td>
 
                       <td className="px-4 py-3.5 text-center whitespace-nowrap">
-                        <Badge
-                          variant="outline"
-                          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-bold ${status.bg} ${status.text}`}
-                        >
-                          <span className={`h-2 w-2 rounded-full ${status.dot}`} />
-                          <span>{status.shortLabel}</span>
-                        </Badge>
+                        <TicketStatusBadge status={ticket.status} size="sm" short />
                       </td>
 
                       <td className="px-4 py-3.5 text-center">
@@ -407,7 +400,10 @@ export function ComplaintsTab({ tickets }: ComplaintsTabProps) {
                               <MoreHorizontal className="h-4 w-4" />
                             </Button>
                           </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" className="w-48 rounded-2xl shadow-xl">
+                          <DropdownMenuContent
+                            align="end"
+                            className="min-w-48 rounded-2xl shadow-xl"
+                          >
                             <DropdownMenuLabel>Aksi Aduan</DropdownMenuLabel>
                             <DropdownMenuItem asChild>
                               <Link to={detailHref} className="flex items-center gap-2">

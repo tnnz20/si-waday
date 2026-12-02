@@ -130,44 +130,61 @@ export interface TicketDetailItem {
   auditLogs: TicketAuditLogItem[];
 }
 
-export const ADMIN_STATUS_META: Record<
-  AdminTicketStatus,
-  { label: string; shortLabel: string; bg: string; text: string; dot: string }
-> = {
+export interface AdminStatusMetaItem {
+  label: string;
+  shortLabel: string;
+  bg: string;
+  text: string;
+  dot: string;
+  dotRing: string;
+  activePill: string;
+}
+
+export const ADMIN_STATUS_META: Record<AdminTicketStatus, AdminStatusMetaItem> = {
   menunggu_verifikasi: {
     label: 'Menunggu Verifikasi',
     shortLabel: 'Menunggu',
-    bg: 'bg-amber-50 border-amber-200',
-    text: 'text-amber-800',
-    dot: 'bg-amber-500',
+    bg: 'bg-status-pending-bg border-status-pending-border',
+    text: 'text-status-pending-text',
+    dot: 'bg-status-pending-dot',
+    dotRing: 'ring-status-pending-dot/20',
+    activePill: 'bg-status-pending-solid text-white shadow-xs',
   },
   terverifikasi: {
     label: 'Terverifikasi',
     shortLabel: 'Terverifikasi',
-    bg: 'bg-blue-50 border-blue-200',
-    text: 'text-blue-800',
-    dot: 'bg-blue-500',
+    bg: 'bg-status-verified-bg border-status-verified-border',
+    text: 'text-status-verified-text',
+    dot: 'bg-status-verified-dot',
+    dotRing: 'ring-status-verified-dot/20',
+    activePill: 'bg-status-verified-solid text-white shadow-xs',
   },
   sedang_diproses: {
     label: 'Sedang Diproses',
     shortLabel: 'Diproses',
-    bg: 'bg-purple-50 border-purple-200',
-    text: 'text-purple-800',
-    dot: 'bg-purple-500',
+    bg: 'bg-status-in-progress-bg border-status-in-progress-border',
+    text: 'text-status-in-progress-text',
+    dot: 'bg-status-in-progress-dot',
+    dotRing: 'ring-status-in-progress-dot/20',
+    activePill: 'bg-status-in-progress-solid text-white shadow-xs',
   },
   selesai: {
     label: 'Selesai Ditindaklanjuti',
     shortLabel: 'Selesai',
-    bg: 'bg-emerald-50 border-emerald-200',
-    text: 'text-emerald-800',
-    dot: 'bg-emerald-500',
+    bg: 'bg-status-completed-bg border-status-completed-border',
+    text: 'text-status-completed-text',
+    dot: 'bg-status-completed-dot',
+    dotRing: 'ring-status-completed-dot/20',
+    activePill: 'bg-status-completed-solid text-white shadow-xs',
   },
   ditolak: {
     label: 'Ditolak / Tidak Memenuhi Syarat',
     shortLabel: 'Ditolak',
-    bg: 'bg-rose-50 border-rose-200',
-    text: 'text-rose-800',
-    dot: 'bg-rose-500',
+    bg: 'bg-status-rejected-bg border-status-rejected-border',
+    text: 'text-status-rejected-text',
+    dot: 'bg-status-rejected-dot',
+    dotRing: 'ring-status-rejected-dot/20',
+    activePill: 'bg-status-rejected-solid text-white shadow-xs',
   },
 };
 
