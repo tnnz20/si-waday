@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 
 import { getInitials } from '@/lib/utils';
 
+import { AccountStatusBadge } from '@/components/shared/account-status-badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -17,11 +18,12 @@ import {
   EmptyTitle,
 } from '@/components/ui/empty';
 
+import { AUDIT_ACTION_LABELS } from '@/constants/admin-data';
+
 import {
   ArrowLeft,
   Calendar,
   Camera,
-  CheckCircle2,
   Clock,
   History,
   KeyRound,
@@ -177,60 +179,77 @@ export function UserDetailCard({
 
   return (
     <div className="animate-in fade-in space-y-6 duration-200">
-      {/* Back Button & Breadcrumb Top Bar */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      {/* Back Button & Action Toolbar */}
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <Button
           asChild
           variant="outline"
-          className="border-warm-200 text-darknavy-900 hover:bg-warm-100 w-fit gap-2 rounded-2xl text-xs font-bold shadow-2xs sm:text-sm"
+          className="border-warm-300/90 text-darknavy-900 hover:bg-warm-50 hover:border-warm-300 w-fit gap-2 rounded-2xl bg-white px-4 text-xs font-bold shadow-xs sm:text-sm"
         >
           <Link to={backHref}>
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="h-4 w-4 text-slate-600" aria-hidden="true" />
             <span>{backLabel}</span>
           </Link>
         </Button>
 
-        {/* Action Toolbar */}
-        <div className="flex flex-wrap items-center gap-2">
+        {/* Prioritized Action Toolbar */}
+        <div className="flex flex-wrap items-center gap-2.5">
           <Button
             type="button"
-            variant="outline"
             onClick={() => setIsEditDialogOpen(true)}
-            className="border-warm-200 text-darknavy-900 hover:bg-warm-100 gap-1.5 rounded-xl text-xs font-bold"
+            className="bg-darknavy-900 hover:bg-darknavy-800 gap-1.5 rounded-2xl px-4 text-xs font-bold text-white shadow-xs"
           >
-            <Pencil className="h-3.5 w-3.5 text-blue-500" />
+            <Pencil className="text-accent-400 h-3.5 w-3.5" aria-hidden="true" />
             <span>Edit Profil</span>
           </Button>
 
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setIsResetPassOpen(true)}
-            className="border-warm-200 text-darknavy-900 hover:bg-warm-100 gap-1.5 rounded-xl text-xs font-bold"
-          >
-            <KeyRound className="h-3.5 w-3.5 text-amber-500" />
-            <span>Reset Password</span>
-          </Button>
+          <div className="border-warm-300/90 inline-flex flex-wrap items-center gap-1 rounded-2xl border bg-white p-1 shadow-xs">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setIsResetPassOpen(true)}
+              className="text-darknavy-900 hover:bg-status-pending-bg hover:text-status-pending-text h-8 gap-1.5 rounded-xl px-3 text-xs font-semibold"
+            >
+              <KeyRound className="text-status-pending-dot h-3.5 w-3.5" aria-hidden="true" />
+              <span>Reset Password</span>
+            </Button>
 
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setIsStatusDialogOpen(true)}
-            className="border-warm-200 text-darknavy-900 hover:bg-warm-100 gap-1.5 rounded-xl text-xs font-bold"
-          >
-            <Power className="h-3.5 w-3.5 text-slate-600" />
-            <span>{user.isActive ? 'Nonaktifkan' : 'Aktifkan'}</span>
-          </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setIsStatusDialogOpen(true)}
+              className={
+                user.isActive
+                  ? 'text-darknavy-900 hover:bg-warm-100 h-8 gap-1.5 rounded-xl px-3 text-xs font-semibold'
+                  : 'text-status-completed-text hover:bg-status-completed-bg h-8 gap-1.5 rounded-xl px-3 text-xs font-semibold'
+              }
+            >
+              <Power
+                className={
+                  user.isActive
+                    ? 'h-3.5 w-3.5 text-slate-600'
+                    : 'text-status-completed-dot h-3.5 w-3.5'
+                }
+                aria-hidden="true"
+              />
+              <span>{user.isActive ? 'Nonaktifkan' : 'Aktifkan'}</span>
+            </Button>
 
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setIsDeleteDialogOpen(true)}
-            className="gap-1.5 rounded-xl border-rose-200 text-xs font-bold text-rose-600 hover:bg-rose-50"
-          >
-            <Trash2 className="h-3.5 w-3.5" />
-            <span>Hapus Akun</span>
-          </Button>
+            <span className="bg-warm-200 mx-0.5 hidden h-5 w-px sm:block" aria-hidden="true" />
+
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setIsDeleteDialogOpen(true)}
+              className="text-status-rejected-text bg-status-rejected-bg/70 hover:bg-status-rejected-bg hover:text-status-rejected-text h-8 gap-1.5 rounded-xl px-3 text-xs font-semibold"
+            >
+              <Trash2 className="text-status-rejected-dot h-3.5 w-3.5" aria-hidden="true" />
+              <span>Hapus Akun</span>
+            </Button>
+          </div>
         </div>
       </div>
 
@@ -261,7 +280,7 @@ export function UserDetailCard({
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={isUploading}
-                  className="bg-accent-500 hover:bg-accent-600 text-darknavy-900 absolute -right-2 -bottom-2 flex h-9 w-9 items-center justify-center rounded-2xl text-white shadow-md transition-transform hover:scale-105 disabled:opacity-50"
+                  className="bg-accent-500 hover:bg-accent-600 absolute -right-2 -bottom-2 flex h-9 w-9 items-center justify-center rounded-2xl text-white shadow-md transition-transform hover:scale-105 disabled:opacity-50"
                   aria-label="Unggah foto profil"
                 >
                   {isUploading ? (
@@ -296,16 +315,11 @@ export function UserDetailCard({
                   {user.role}
                 </Badge>
 
-                {user.isActive ? (
-                  <span className="text-2xs inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-0.5 font-extrabold text-emerald-800">
-                    <CheckCircle2 className="h-3 w-3" />
-                    Akun Aktif
-                  </span>
-                ) : (
-                  <span className="text-2xs inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-0.5 font-bold text-slate-500">
-                    ○ Akun Nonaktif
-                  </span>
-                )}
+                <AccountStatusBadge
+                  isActive={user.isActive}
+                  activeLabel="Akun Aktif"
+                  inactiveLabel="Akun Nonaktif"
+                />
 
                 <DapilBadge dapil={user.dapilName} />
 
@@ -412,12 +426,15 @@ export function UserDetailCard({
               {auditLogs.map((log) => (
                 <div key={log.id} className="relative">
                   {/* Dot on timeline */}
-                  <div className="border-accent-500 bg-warm-100 absolute top-1.5 -left-[21px] h-3 w-3 rounded-full border-2 sm:-left-[29px]" />
+                  <div className="border-accent-500 bg-warm-100 absolute top-1.5 -left-5.25 h-3 w-3 rounded-full border-2 sm:-left-7.25" />
 
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant="outline" className="text-2xs rounded-md font-bold uppercase">
-                        {log.action}
+                      <Badge
+                        variant="outline"
+                        className="border-warm-300 bg-warm-50 text-2xs rounded-md font-bold text-slate-700"
+                      >
+                        {AUDIT_ACTION_LABELS[log.action] || log.action}
                       </Badge>
                       <span className="text-2xs text-slate-400">{formatDate(log.createdAt)}</span>
                     </div>

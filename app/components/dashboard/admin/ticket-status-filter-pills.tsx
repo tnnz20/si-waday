@@ -1,4 +1,6 @@
-import type { AdminTicketStatus } from '@/constants/admin-data';
+import { cn } from '@/lib/utils';
+
+import { ADMIN_STATUS_META, type AdminTicketStatus } from '@/constants/admin-data';
 
 interface TicketStatusFilterPillsProps {
   value: 'all' | AdminTicketStatus;
@@ -15,21 +17,29 @@ const STATUS_PILLS: Array<{
   { value: 'all', label: 'Semua', activeClass: 'bg-darknavy-900 text-white shadow-xs' },
   {
     value: 'menunggu_verifikasi',
-    label: 'Menunggu',
-    activeClass: 'bg-amber-600 text-white shadow-xs',
+    label: ADMIN_STATUS_META.menunggu_verifikasi.shortLabel,
+    activeClass: ADMIN_STATUS_META.menunggu_verifikasi.activePill,
   },
   {
     value: 'terverifikasi',
-    label: 'Terverifikasi',
-    activeClass: 'bg-blue-600 text-white shadow-xs',
+    label: ADMIN_STATUS_META.terverifikasi.shortLabel,
+    activeClass: ADMIN_STATUS_META.terverifikasi.activePill,
   },
   {
     value: 'sedang_diproses',
-    label: 'Diproses',
-    activeClass: 'bg-purple-600 text-white shadow-xs',
+    label: ADMIN_STATUS_META.sedang_diproses.shortLabel,
+    activeClass: ADMIN_STATUS_META.sedang_diproses.activePill,
   },
-  { value: 'selesai', label: 'Selesai', activeClass: 'bg-emerald-600 text-white shadow-xs' },
-  { value: 'ditolak', label: 'Ditolak', activeClass: 'bg-rose-600 text-white shadow-xs' },
+  {
+    value: 'selesai',
+    label: ADMIN_STATUS_META.selesai.shortLabel,
+    activeClass: ADMIN_STATUS_META.selesai.activePill,
+  },
+  {
+    value: 'ditolak',
+    label: ADMIN_STATUS_META.ditolak.shortLabel,
+    activeClass: ADMIN_STATUS_META.ditolak.activePill,
+  },
 ];
 
 export function TicketStatusFilterPills({
@@ -49,9 +59,11 @@ export function TicketStatusFilterPills({
             key={pill.value}
             type="button"
             onClick={() => onChange(pill.value)}
-            className={`rounded-lg px-2.5 py-1.5 font-bold transition-all ${
+            aria-pressed={isActive}
+            className={cn(
+              'rounded-lg px-2.5 py-1.5 font-bold transition-all',
               isActive ? pill.activeClass : 'hover:text-darknavy-900 text-slate-600'
-            }`}
+            )}
           >
             {pill.label} ({count})
           </button>

@@ -38,7 +38,7 @@ export const INITIAL_ASPIRATIONS: Aspiration[] = [
     content:
       'Lampu penerangan jalan sepanjang Jl. Diponegoro RT 04 mati total sejak dua hari lalu. Membahayakan pengendara di malam hari.',
     status: 'Dalam Proses',
-    statusBg: 'bg-amber-100 text-amber-700',
+    statusBg: 'bg-status-pending-bg text-status-pending-text',
     votes: 142,
     comments: 18,
     date: '2 jam lalu',
@@ -54,7 +54,7 @@ export const INITIAL_ASPIRATIONS: Aspiration[] = [
     content:
       'Sampah menumpuk sejak 3 hari lalu dan menimbulkan bau menyengat hingga ke pemukiman warga sekitarnya.',
     status: 'Selesai',
-    statusBg: 'bg-emerald-100 text-emerald-700',
+    statusBg: 'bg-status-completed-bg text-status-completed-text',
     votes: 215,
     comments: 34,
     date: '5 jam lalu',
@@ -70,7 +70,7 @@ export const INITIAL_ASPIRATIONS: Aspiration[] = [
     content:
       'Terdapat lubang jalan berdiameter 50cm yang merusak kendaraan dan membahayakan pengendara motor.',
     status: 'Selesai',
-    statusBg: 'bg-emerald-100 text-emerald-700',
+    statusBg: 'bg-status-completed-bg text-status-completed-text',
     votes: 89,
     comments: 9,
     date: '1 hari lalu',
