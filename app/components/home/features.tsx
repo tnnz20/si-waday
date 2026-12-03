@@ -60,15 +60,15 @@ export function Features() {
             </div>
           </Card>
 
-          {/* Card 3: Realtime Notifications */}
+          {/* Card 3: Accessible Anywhere */}
           <Card className="soft-card rounded-3xl p-8 transition-all duration-300 hover:-translate-y-1">
             <div className="bg-accent-50 text-accent-500 mb-6 flex h-10 w-10 items-center justify-center rounded-2xl text-lg font-bold">
               <Smartphone className="h-5 w-5" aria-hidden="true" />
             </div>
-            <h3 className="text-darknavy-900 mb-2 text-lg font-bold">Notifikasi Real-time</h3>
+            <h3 className="text-darknavy-900 mb-2 text-lg font-bold">Mudah Diakses di Mana Saja</h3>
             <p className="text-xs leading-relaxed text-slate-500">
-              Dapatkan pembaruan langsung via nomor tiket saat aspirasi dan aduan Anda ditanggapi
-              oleh komisi atau anggota dewan DPRD terkait.
+              Sampaikan aspirasi maupun pengaduan langsung melalui ponsel atau komputer Anda kapan
+              saja tanpa harus datang ke kantor dewan.
             </p>
           </Card>
 
@@ -84,15 +84,15 @@ export function Features() {
             </p>
           </Card>
 
-          {/* Card 5: Public Discussion */}
+          {/* Card 5: Dual Submission Channels */}
           <Card className="soft-card rounded-3xl p-8 transition-all duration-300 hover:-translate-y-1">
             <div className="bg-accent-50 text-accent-500 mb-6 flex h-10 w-10 items-center justify-center rounded-2xl text-lg font-bold">
               <MessageSquare className="h-5 w-5" aria-hidden="true" />
             </div>
-            <h3 className="text-darknavy-900 mb-2 text-lg font-bold">Diskusi Komunitas</h3>
+            <h3 className="text-darknavy-900 mb-2 text-lg font-bold">Dua Jalur Penyampaian</h3>
             <p className="text-xs leading-relaxed text-slate-500">
-              Warga lain dapat memberikan dukungan suara dan komentar solutif agar masalah cepat
-              diprioritaskan dewan.
+              Tersedia formulir khusus usulan Pokir Dapil untuk anggota dewan dan jalur aduan publik
+              untuk pengawasan layanan daerah.
             </p>
           </Card>
 

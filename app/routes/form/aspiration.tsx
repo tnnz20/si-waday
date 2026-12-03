@@ -15,6 +15,7 @@ import { FeedbackAlertDialog } from '@/components/aspiration/feedback-alert-dial
 import { FormStepper } from '@/components/aspiration/form-stepper';
 import { IdentityStep } from '@/components/aspiration/identity-step';
 import { ProposalStep } from '@/components/aspiration/proposal-step';
+import { SubmissionSuccessCard } from '@/components/aspiration/submission-success-card';
 
 import type { IdentityFormData, UsulanFormData } from '@/types/aspiration';
 
@@ -220,6 +221,7 @@ export default function FormAspirationPage({ loaderData }: Route.ComponentProps)
     feedbackAspects,
     feedbackComment,
     isSurveySubmitting,
+    isSurveySubmitted,
     updateFeedback,
     submitSurvey,
   } = useTicketSurvey();
@@ -261,7 +263,7 @@ export default function FormAspirationPage({ loaderData }: Route.ComponentProps)
 
   const isSubmitting = submitFetcher.state !== 'idle';
   const ticketNumber = submitFetcher.data?.ticketNumber || '';
-  const isFeedbackDialogOpen = Boolean(ticketNumber);
+  const isFeedbackDialogOpen = Boolean(ticketNumber) && !isSurveySubmitted;
 
   useEffect(() => {
     if (submitFetcher.data && !submitFetcher.data.success && submitFetcher.data.error) {
@@ -340,43 +342,48 @@ export default function FormAspirationPage({ loaderData }: Route.ComponentProps)
           </Link>
         </div>
 
-        {/* Stepper Progress Bar */}
-        <FormStepper
-          currentStep={currentStep}
-          onStepClick={(step) => {
-            if (step === 1) handleBackToIdentity();
-            else handleGoToStepTwo();
-          }}
-          reporterName={identityData.fullName}
-          canGoToStepTwo={Boolean(identityData.fullName && identityData.nik)}
-          stepTwoTitle="Form Usulan Aspirasi Dapil"
-          stepTwoSubtitle="Tujuan Dapil DPRD Tapin & DPR RI"
-        />
-
-        {/* Dynamic Step View */}
-        {currentStep === 1 ? (
-          <IdentityStep
-            data={identityData}
-            aspirationType="dapil"
-            onChange={handleIdentityChange}
-            onNext={handleGoToStepTwo}
-          />
+        {isSurveySubmitted ? (
+          <SubmissionSuccessCard type="dapil" rating={feedbackRating} />
         ) : (
-          <ProposalStep
-            data={usulanData}
-            onChange={handleUsulanChange}
-            onBack={handleBackToIdentity}
-            onSubmit={handleSubmitDapil}
-            isSubmitting={isSubmitting}
-            representatives={loaderData.representatives}
-            dapils={loaderData.dapils}
-          />
+          <>
+            {/* Stepper Progress Bar */}
+            <FormStepper
+              currentStep={currentStep}
+              onStepClick={(step) => {
+                if (step === 1) handleBackToIdentity();
+                else handleGoToStepTwo();
+              }}
+              reporterName={identityData.fullName}
+              canGoToStepTwo={Boolean(identityData.fullName && identityData.nik)}
+              stepTwoTitle="Form Usulan Aspirasi Dapil"
+              stepTwoSubtitle="Tujuan Dapil DPRD Tapin & DPR RI"
+            />
+
+            {/* Dynamic Step View */}
+            {currentStep === 1 ? (
+              <IdentityStep
+                data={identityData}
+                aspirationType="dapil"
+                onChange={handleIdentityChange}
+                onNext={handleGoToStepTwo}
+              />
+            ) : (
+              <ProposalStep
+                data={usulanData}
+                onChange={handleUsulanChange}
+                onBack={handleBackToIdentity}
+                onSubmit={handleSubmitDapil}
+                isSubmitting={isSubmitting}
+                representatives={loaderData.representatives}
+                dapils={loaderData.dapils}
+              />
+            )}
+          </>
         )}
 
         {/* Post-Form Mandatory Feedback Alert Dialog */}
         <FeedbackAlertDialog
           isOpen={isFeedbackDialogOpen}
-          ticketNumber={ticketNumber}
           aspirationType="dapil"
           rating={feedbackRating}
           aspects={feedbackAspects}

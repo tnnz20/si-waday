@@ -18,7 +18,6 @@ import { Check, CheckCircle2, Heart, MessageSquare, Star } from 'lucide-react';
 
 export interface FeedbackAlertDialogProps {
   isOpen: boolean;
-  ticketNumber: string;
   aspirationType: 'dapil' | 'masyarakat';
   rating: number;
   aspects: string[];
@@ -40,7 +39,6 @@ const ASPECT_OPTIONS = CSAT_ASPECT_OPTIONS;
 
 export function FeedbackAlertDialog({
   isOpen,
-  ticketNumber,
   aspirationType,
   rating,
   aspects,
@@ -85,15 +83,13 @@ export function FeedbackAlertDialog({
                 >
                   {isDapil ? 'Aspirasi Berhasil Dicatat' : 'Aduan Berhasil Dicatat'}
                 </Badge>
-                <span className="text-xs text-slate-400">•</span>
-                <span className="font-mono text-xs font-bold text-slate-300">{ticketNumber}</span>
               </div>
               <AlertDialogTitle className="mt-1 text-xl font-extrabold text-white sm:text-2xl">
                 Beri Penilaian Pengalaman Anda
               </AlertDialogTitle>
               <AlertDialogDescription className="text-xs text-slate-300">
                 Satu langkah terakhir: Bantu kami mengevaluasi kemudahan layanan digital SI-WADAY
-                Kabupaten Tapin sebelum melihat bukti registrasi resmi Anda.
+                Kabupaten Tapin sebelum menyelesaikan pengajuan Anda.
               </AlertDialogDescription>
             </div>
           </div>
@@ -205,7 +201,7 @@ export function FeedbackAlertDialog({
             className="coral-glow bg-accent-500 hover:bg-accent-600 w-full gap-2 rounded-full px-6 py-2.5 text-xs font-bold text-white shadow-md sm:w-auto sm:text-sm"
           >
             <CheckCircle2 className="h-4 w-4" />
-            <span>{isSubmitting ? 'Menyimpan...' : 'Kirim Penilaian & Lihat Bukti Tiket'}</span>
+            <span>{isSubmitting ? 'Menyimpan...' : 'Kirim Penilaian & Selesai'}</span>
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

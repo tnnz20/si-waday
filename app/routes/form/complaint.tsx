@@ -12,6 +12,7 @@ import { FeedbackAlertDialog } from '@/components/aspiration/feedback-alert-dial
 import { FormStepper } from '@/components/aspiration/form-stepper';
 import { IdentityStep } from '@/components/aspiration/identity-step';
 import { PublicComplaintStep } from '@/components/aspiration/public-complaint-step';
+import { SubmissionSuccessCard } from '@/components/aspiration/submission-success-card';
 
 import type { IdentityFormData, PublicComplaintFormData } from '@/types/aspiration';
 
@@ -139,6 +140,7 @@ export default function FormComplaintPage() {
     feedbackAspects,
     feedbackComment,
     isSurveySubmitting,
+    isSurveySubmitted,
     updateFeedback,
     submitSurvey,
   } = useTicketSurvey();
@@ -173,7 +175,7 @@ export default function FormComplaintPage() {
 
   const isSubmitting = submitFetcher.state !== 'idle';
   const ticketNumber = submitFetcher.data?.ticketNumber || '';
-  const isFeedbackDialogOpen = Boolean(ticketNumber);
+  const isFeedbackDialogOpen = Boolean(ticketNumber) && !isSurveySubmitted;
 
   useEffect(() => {
     if (submitFetcher.data && !submitFetcher.data.success && submitFetcher.data.error) {
@@ -253,41 +255,46 @@ export default function FormComplaintPage() {
           </Link>
         </div>
 
-        {/* Stepper Progress Bar */}
-        <FormStepper
-          currentStep={currentStep}
-          onStepClick={(step) => {
-            if (step === 1) handleBackToIdentity();
-            else handleGoToStepTwo();
-          }}
-          reporterName={identityData.fullName}
-          canGoToStepTwo={Boolean(identityData.fullName && identityData.nik)}
-          stepTwoTitle="Formulir Aduan Masyarakat"
-          stepTwoSubtitle="Tujuan Komisi & Pengawasan DPRD Tapin"
-        />
-
-        {/* Dynamic Step View */}
-        {currentStep === 1 ? (
-          <IdentityStep
-            data={identityData}
-            aspirationType="masyarakat"
-            onChange={handleIdentityChange}
-            onNext={handleGoToStepTwo}
-          />
+        {isSurveySubmitted ? (
+          <SubmissionSuccessCard type="masyarakat" rating={feedbackRating} />
         ) : (
-          <PublicComplaintStep
-            data={complaintData}
-            onChange={handleComplaintChange}
-            onBack={handleBackToIdentity}
-            onSubmit={handleSubmitMasyarakat}
-            isSubmitting={isSubmitting}
-          />
+          <>
+            {/* Stepper Progress Bar */}
+            <FormStepper
+              currentStep={currentStep}
+              onStepClick={(step) => {
+                if (step === 1) handleBackToIdentity();
+                else handleGoToStepTwo();
+              }}
+              reporterName={identityData.fullName}
+              canGoToStepTwo={Boolean(identityData.fullName && identityData.nik)}
+              stepTwoTitle="Formulir Aduan Masyarakat"
+              stepTwoSubtitle="Tujuan Komisi & Pengawasan DPRD Tapin"
+            />
+
+            {/* Dynamic Step View */}
+            {currentStep === 1 ? (
+              <IdentityStep
+                data={identityData}
+                aspirationType="masyarakat"
+                onChange={handleIdentityChange}
+                onNext={handleGoToStepTwo}
+              />
+            ) : (
+              <PublicComplaintStep
+                data={complaintData}
+                onChange={handleComplaintChange}
+                onBack={handleBackToIdentity}
+                onSubmit={handleSubmitMasyarakat}
+                isSubmitting={isSubmitting}
+              />
+            )}
+          </>
         )}
 
         {/* Post-Form Mandatory Feedback Alert Dialog */}
         <FeedbackAlertDialog
           isOpen={isFeedbackDialogOpen}
-          ticketNumber={ticketNumber}
           aspirationType="masyarakat"
           rating={feedbackRating}
           aspects={feedbackAspects}
