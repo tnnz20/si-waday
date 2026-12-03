@@ -1,3 +1,5 @@
+import { cn } from '@/lib/utils';
+
 import { ADMIN_STATUS_META, type AdminTicketStatus } from '@/constants/admin-data';
 
 interface TicketStatusFilterPillsProps {
@@ -57,9 +59,11 @@ export function TicketStatusFilterPills({
             key={pill.value}
             type="button"
             onClick={() => onChange(pill.value)}
-            className={`rounded-lg px-2.5 py-1.5 font-bold transition-all ${
+            aria-pressed={isActive}
+            className={cn(
+              'rounded-lg px-2.5 py-1.5 font-bold transition-all',
               isActive ? pill.activeClass : 'hover:text-darknavy-900 text-slate-600'
-            }`}
+            )}
           >
             {pill.label} ({count})
           </button>

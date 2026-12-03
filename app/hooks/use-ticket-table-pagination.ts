@@ -13,13 +13,18 @@ export function useTicketTablePagination<T>(items: T[], filterKey: string, pageS
   }
 
   const totalPages = Math.ceil(items.length / pageSize);
+  const safeCurrentPage = totalPages > 0 ? Math.min(currentPage, totalPages) : 1;
+  if (safeCurrentPage !== currentPage) {
+    setCurrentPage(safeCurrentPage);
+  }
+
   const paginatedItems = React.useMemo(() => {
-    const start = (currentPage - 1) * pageSize;
+    const start = (safeCurrentPage - 1) * pageSize;
     return items.slice(start, start + pageSize);
-  }, [items, currentPage, pageSize]);
+  }, [items, safeCurrentPage, pageSize]);
 
   return {
-    currentPage,
+    currentPage: safeCurrentPage,
     setCurrentPage,
     totalPages,
     paginatedItems,

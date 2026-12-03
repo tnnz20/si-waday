@@ -36,6 +36,8 @@ import {
 } from '@/components/ui/select';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
+import { useTicketTablePagination } from '@/hooks/use-ticket-table-pagination';
+
 import {
   ArrowDown,
   ArrowUp,
@@ -139,7 +141,6 @@ export function DewanTab({ legislators, searchQuery }: DewanTabProps) {
   const [filterStatus, setFilterStatus] = React.useState<StatusFilter>('all');
   const [sortField, setSortField] = React.useState<SortField>('name');
   const [sortDirection, setSortDirection] = React.useState<SortDirection>('asc');
-  const [currentPage, setCurrentPage] = React.useState(1);
 
   // Copy email feedback state
   const [copiedUserId, setCopiedUserId] = React.useState<string | null>(null);
@@ -179,13 +180,7 @@ export function DewanTab({ legislators, searchQuery }: DewanTabProps) {
     [legislators]
   );
 
-  // Reset page when filter or sort changes
   const currentFilterKey = `${effectiveSearch}-${filterRole}-${filterParty}-${filterDapil}-${filterCommission}-${filterStatus}-${sortField}-${sortDirection}`;
-  const [prevFilterKey, setPrevFilterKey] = React.useState(currentFilterKey);
-  if (prevFilterKey !== currentFilterKey) {
-    setPrevFilterKey(currentFilterKey);
-    setCurrentPage(1);
-  }
 
   const filtered = React.useMemo(() => {
     const query = effectiveSearch.trim().toLowerCase();
@@ -227,11 +222,11 @@ export function DewanTab({ legislators, searchQuery }: DewanTabProps) {
     sortDirection,
   ]);
 
-  const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
-  const paginatedItems = React.useMemo(() => {
-    const start = (currentPage - 1) * PAGE_SIZE;
-    return filtered.slice(start, start + PAGE_SIZE);
-  }, [filtered, currentPage]);
+  const { currentPage, setCurrentPage, totalPages, paginatedItems } = useTicketTablePagination(
+    filtered,
+    currentFilterKey,
+    PAGE_SIZE
+  );
 
   const countDprd = legislators.filter((l) => l.role === 'DPRD Tapin').length;
   const countDpr = legislators.filter((l) => l.role === 'DPR RI').length;
@@ -545,7 +540,7 @@ export function DewanTab({ legislators, searchQuery }: DewanTabProps) {
               </div>
 
               {/* Filter Partai */}
-              <div className="w-[165px]">
+              <div className="w-41">
                 <Select value={filterParty} onValueChange={setFilterParty}>
                   <SelectTrigger className="border-warm-300 text-darknavy-900 focus:ring-accent-500 h-9 rounded-xl bg-white text-xs font-semibold shadow-2xs">
                     <SelectValue placeholder="Semua Partai" />
@@ -562,7 +557,7 @@ export function DewanTab({ legislators, searchQuery }: DewanTabProps) {
               </div>
 
               {/* Filter Dapil */}
-              <div className="w-[175px]">
+              <div className="w-44">
                 <Select value={filterDapil} onValueChange={setFilterDapil}>
                   <SelectTrigger className="border-warm-300 text-darknavy-900 focus:ring-accent-500 h-9 rounded-xl bg-white text-xs font-semibold shadow-2xs">
                     <SelectValue placeholder="Semua Dapil" />
@@ -579,7 +574,7 @@ export function DewanTab({ legislators, searchQuery }: DewanTabProps) {
               </div>
 
               {/* Filter Komisi */}
-              <div className="w-[210px]">
+              <div className="w-52">
                 <Select value={filterCommission} onValueChange={setFilterCommission}>
                   <SelectTrigger className="border-warm-300 text-darknavy-900 focus:ring-accent-500 h-9 rounded-xl bg-white text-xs font-semibold shadow-2xs">
                     <SelectValue placeholder="Semua Komisi" />
@@ -596,7 +591,7 @@ export function DewanTab({ legislators, searchQuery }: DewanTabProps) {
               </div>
 
               {/* Filter Status */}
-              <div className="w-[135px]">
+              <div className="w-34">
                 <Select
                   value={filterStatus}
                   onValueChange={(v) => setFilterStatus(v as StatusFilter)}
@@ -776,7 +771,7 @@ export function DewanTab({ legislators, searchQuery }: DewanTabProps) {
                                   •
                                 </span>
                                 <span
-                                  className="max-w-[180px] truncate lowercase"
+                                  className="max-w-45 truncate lowercase"
                                   title={rep.email.toLowerCase()}
                                 >
                                   {rep.email}
@@ -820,7 +815,7 @@ export function DewanTab({ legislators, searchQuery }: DewanTabProps) {
                                 }
                                 aria-pressed={filterRole === rep.role}
                                 className={cn(
-                                  'focus-visible:ring-accent-500 inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold tracking-tight whitespace-nowrap shadow-2xs transition-all hover:brightness-95 focus:outline-none focus-visible:ring-2 focus-visible:outline-none active:scale-[0.97]',
+                                  'focus-visible:ring-accent-500 inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold tracking-tight whitespace-nowrap shadow-2xs transition-all hover:brightness-95 focus:outline-none focus-visible:ring-2 focus-visible:outline-none active:scale-97',
                                   isDprd
                                     ? 'bg-status-completed-bg border-status-completed-border text-status-completed-text'
                                     : 'bg-status-verified-bg border-status-verified-border text-status-verified-text',
@@ -889,7 +884,7 @@ export function DewanTab({ legislators, searchQuery }: DewanTabProps) {
                           </p>
                           {commDetail ? (
                             <p
-                              className="text-xs-tight max-w-[210px] truncate text-slate-500"
+                              className="text-xs-tight max-w-52 truncate text-slate-500"
                               title={rep.commission}
                             >
                               {commDetail}

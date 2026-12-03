@@ -229,7 +229,7 @@ export function ModeratorsTab({ moderators, searchQuery }: ModeratorsTabProps) {
           {/* Dapil Filter */}
           <div className="border-warm-200/80 mt-4 flex flex-wrap items-center gap-3 border-t pt-4">
             <span className="text-xs font-bold text-slate-500 uppercase">Filter Wilayah:</span>
-            <div className="w-[220px]">
+            <div className="w-55">
               <Select value={filterDapil} onValueChange={setFilterDapil}>
                 <SelectTrigger className="border-warm-300 text-darknavy-900 focus:ring-accent-500 h-9 rounded-xl bg-white text-xs font-semibold shadow-2xs">
                   <SelectValue placeholder="Semua Dapil" />

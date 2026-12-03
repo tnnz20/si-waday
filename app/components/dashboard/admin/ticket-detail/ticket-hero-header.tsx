@@ -52,10 +52,19 @@ const STATUS_STEP_INDEX: Record<AdminTicketStatus, number> = {
  */
 export function TicketHeroHeader({ ticket, backHref, backLabel }: TicketHeroHeaderProps) {
   const isDapil = ticket.type === 'dapil';
+  const isDprRi =
+    isDapil &&
+    Boolean(
+      ticket.dapilId?.toUpperCase() === 'DAPIL-KALSEL-1' ||
+      ticket.dapilName?.toLowerCase().includes('kalimantan selatan') ||
+      ticket.representative?.dapilName?.toLowerCase().includes('kalimantan selatan')
+    );
   const isRejected = ticket.status === 'ditolak';
   const currentStepIdx = STATUS_STEP_INDEX[ticket.status];
   const destinationLabel = isDapil
-    ? ticket.representative?.fullName || ticket.dapilName || 'DPRD Kabupaten Tapin'
+    ? ticket.representative?.fullName ||
+      ticket.dapilName ||
+      (isDprRi ? 'DPR RI Dapil Kalimantan Selatan I' : 'DPRD Kabupaten Tapin')
     : ticket.agency || 'Sekretariat DPRD';
 
   return (
@@ -126,7 +135,11 @@ export function TicketHeroHeader({ ticket, backHref, backLabel }: TicketHeroHead
                     variant="outline"
                     className="rounded-full border-white/10 bg-white/10 px-2.5 py-0.5 text-xs font-semibold text-slate-200"
                   >
-                    {isDapil ? 'Aspirasi Pokir Dapil DPRD' : 'Aduan Pengawasan Masyarakat'}
+                    {isDapil
+                      ? isDprRi
+                        ? 'Aspirasi Dapil DPR RI'
+                        : 'Aspirasi Pokir Dapil DPRD'
+                      : 'Aduan Pengawasan Masyarakat'}
                   </Badge>
                 </div>
 

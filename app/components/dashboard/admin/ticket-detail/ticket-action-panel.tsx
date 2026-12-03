@@ -273,7 +273,7 @@ export function TicketActionPanel({
               aria-describedby={fieldErrors.adminNotes ? 'adminNotes-error' : undefined}
               placeholder="Tuliskan catatan disposisi, tindak lanjut lapangan, atau alasan keputusan..."
               className={cn(
-                'border-darknavy-700 bg-darknavy-800/90 hover:bg-darknavy-800 focus-visible:border-accent-500 min-h-[120px] w-full rounded-xl px-3.5 py-3 text-xs leading-relaxed text-white transition-colors placeholder:text-slate-400/80 hover:border-slate-500/60 focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none sm:text-sm',
+                'border-darknavy-700 bg-darknavy-800/90 hover:bg-darknavy-800 focus-visible:border-accent-500 min-h-30 w-full rounded-xl px-3.5 py-3 text-xs leading-relaxed text-white transition-colors placeholder:text-slate-400/80 hover:border-slate-500/60 focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none sm:text-sm',
                 fieldErrors.adminNotes && 'border-rose-500 focus-visible:border-rose-500'
               )}
             />

@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/empty';
 
 import {
+  AUDIT_ACTION_LABELS,
   type TicketAuditLogItem,
   type TicketFeedbackViewItem,
   formatIndonesianDateTime,
@@ -26,12 +27,6 @@ interface TicketActivitySectionProps {
   auditLogs: TicketAuditLogItem[];
   feedbacks: TicketFeedbackViewItem[];
 }
-
-const AUDIT_ACTION_LABELS: Record<string, string> = {
-  STATUS_CHANGE: 'Pembaruan Status',
-  TICKET_CREATE: 'Registrasi Tiket',
-  PROFILE_UPDATE: 'Pembaruan Profil',
-};
 
 function extractStatusTransition(
   details: Record<string, unknown> | null
@@ -156,7 +151,7 @@ export function TicketActivitySection({
                 return (
                   <div key={log.id} className="relative">
                     <span
-                      className="border-accent-500 bg-warm-50 absolute top-1.5 -left-[27px] h-3 w-3 rounded-full border-2 sm:-left-[31px]"
+                      className="border-accent-500 bg-warm-50 absolute top-1.5 -left-6.75 h-3 w-3 rounded-full border-2 sm:-left-7.75"
                       aria-hidden="true"
                     />
                     <div className="space-y-1.5">

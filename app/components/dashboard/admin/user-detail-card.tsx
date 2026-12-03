@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 
 import { getInitials } from '@/lib/utils';
 
+import { AccountStatusBadge } from '@/components/shared/account-status-badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -17,11 +18,12 @@ import {
   EmptyTitle,
 } from '@/components/ui/empty';
 
+import { AUDIT_ACTION_LABELS } from '@/constants/admin-data';
+
 import {
   ArrowLeft,
   Calendar,
   Camera,
-  CheckCircle2,
   Clock,
   History,
   KeyRound,
@@ -278,7 +280,7 @@ export function UserDetailCard({
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={isUploading}
-                  className="bg-accent-500 hover:bg-accent-600 text-darknavy-900 absolute -right-2 -bottom-2 flex h-9 w-9 items-center justify-center rounded-2xl text-white shadow-md transition-transform hover:scale-105 disabled:opacity-50"
+                  className="bg-accent-500 hover:bg-accent-600 absolute -right-2 -bottom-2 flex h-9 w-9 items-center justify-center rounded-2xl text-white shadow-md transition-transform hover:scale-105 disabled:opacity-50"
                   aria-label="Unggah foto profil"
                 >
                   {isUploading ? (
@@ -313,16 +315,11 @@ export function UserDetailCard({
                   {user.role}
                 </Badge>
 
-                {user.isActive ? (
-                  <span className="text-2xs inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-0.5 font-extrabold text-emerald-800">
-                    <CheckCircle2 className="h-3 w-3" />
-                    Akun Aktif
-                  </span>
-                ) : (
-                  <span className="text-2xs inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-0.5 font-bold text-slate-500">
-                    ○ Akun Nonaktif
-                  </span>
-                )}
+                <AccountStatusBadge
+                  isActive={user.isActive}
+                  activeLabel="Akun Aktif"
+                  inactiveLabel="Akun Nonaktif"
+                />
 
                 <DapilBadge dapil={user.dapilName} />
 
@@ -429,12 +426,15 @@ export function UserDetailCard({
               {auditLogs.map((log) => (
                 <div key={log.id} className="relative">
                   {/* Dot on timeline */}
-                  <div className="border-accent-500 bg-warm-100 absolute top-1.5 -left-[21px] h-3 w-3 rounded-full border-2 sm:-left-[29px]" />
+                  <div className="border-accent-500 bg-warm-100 absolute top-1.5 -left-5.25 h-3 w-3 rounded-full border-2 sm:-left-7.25" />
 
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant="outline" className="text-2xs rounded-md font-bold uppercase">
-                        {log.action}
+                      <Badge
+                        variant="outline"
+                        className="border-warm-300 bg-warm-50 text-2xs rounded-md font-bold text-slate-700"
+                      >
+                        {AUDIT_ACTION_LABELS[log.action] || log.action}
                       </Badge>
                       <span className="text-2xs text-slate-400">{formatDate(log.createdAt)}</span>
                     </div>

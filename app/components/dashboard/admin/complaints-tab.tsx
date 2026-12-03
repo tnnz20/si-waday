@@ -350,7 +350,7 @@ export function ComplaintsTab({ tickets }: ComplaintsTabProps) {
                       </td>
 
                       <td className="px-4 py-3.5">
-                        <p className="text-darknavy-900 line-clamp-1 max-w-[210px] text-xs font-bold sm:text-sm">
+                        <p className="text-darknavy-900 line-clamp-1 max-w-52 text-xs font-bold sm:text-sm">
                           {ticket.targetDestination}
                         </p>
                         <Badge

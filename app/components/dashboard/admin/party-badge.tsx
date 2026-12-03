@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils';
 
-import { Badge } from '@/components/ui/badge';
+import { StatusPill } from '@/components/shared/status-pill';
 
 interface PartyBadgeProps {
   party: string;
@@ -113,43 +113,17 @@ export function PartyBadge({ party, onClick, isActive, title, className }: Party
     return <span className="text-xs text-slate-400">-</span>;
   }
 
-  const { className: styleClass, dotColor } = getPartyStyle(party);
-  const pillClasses = cn(
-    'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold tracking-tight whitespace-nowrap shadow-2xs transition-all',
-    styleClass,
-    onClick &&
-      'focus-visible:ring-accent-500 cursor-pointer hover:brightness-95 focus:outline-none focus-visible:ring-2 focus-visible:outline-none active:scale-[0.97]',
-    isActive && 'border-current/45 shadow-xs',
-    className
-  );
-
-  const content = (
-    <>
-      <span
-        className={cn('h-1.5 w-1.5 shrink-0 rounded-full ring-2', dotColor)}
-        aria-hidden="true"
-      />
-      <span>{party}</span>
-    </>
-  );
-
-  if (onClick) {
-    return (
-      <button
-        type="button"
-        onClick={onClick}
-        aria-pressed={isActive}
-        title={title}
-        className={pillClasses}
-      >
-        {content}
-      </button>
-    );
-  }
+  const { label, className: styleClass, dotColor } = getPartyStyle(party);
 
   return (
-    <Badge variant="outline" className={pillClasses}>
-      {content}
-    </Badge>
+    <StatusPill
+      onClick={onClick}
+      isActive={isActive}
+      title={title || (label !== party ? party : undefined)}
+      dotClassName={dotColor}
+      className={cn(styleClass, className)}
+    >
+      <span>{label}</span>
+    </StatusPill>
   );
 }

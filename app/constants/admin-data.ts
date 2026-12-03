@@ -230,3 +230,13 @@ export function computeTicketStatusCounts(
   }
   return counts;
 }
+
+export const AUDIT_ACTION_LABELS: Record<string, string> = {
+  STATUS_CHANGE: 'Pembaruan Status',
+  TICKET_CREATE: 'Registrasi Tiket',
+  PROFILE_UPDATE: 'Pembaruan Profil',
+  PASSWORD_RESET: 'Reset Password',
+  USER_CREATE: 'Pembuatan Akun',
+  USER_DELETE: 'Penghapusan Akun',
+  AVATAR_UPLOAD: 'Pembaruan Foto',
+};
