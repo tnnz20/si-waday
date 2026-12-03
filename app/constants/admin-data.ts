@@ -238,5 +238,8 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   PASSWORD_RESET: 'Reset Password',
   USER_CREATE: 'Pembuatan Akun',
   USER_DELETE: 'Penghapusan Akun',
+  USER_LOGIN: 'Login Akun',
+  USER_LOGOUT: 'Logout Akun',
+  USER_RESTORE: 'Pemulihan Akun',
   AVATAR_UPLOAD: 'Pembaruan Foto',
 };
