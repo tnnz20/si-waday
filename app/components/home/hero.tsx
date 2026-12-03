@@ -137,7 +137,7 @@ export function Hero() {
                 </div>
               </div>
 
-              {/* Orbiting Satellite Node 2: Verification */}
+              {/* Orbiting Satellite Node 2: Aspirasi Dapil */}
               <div className="border-warm-200 animate-float-delayed absolute top-12 right-6 flex items-center gap-2 rounded-2xl border bg-white p-2.5 shadow-lg">
                 <img
                   className="h-8 w-8 rounded-full object-cover"
@@ -146,17 +146,17 @@ export function Hero() {
                 />
                 <div className="text-xs-tight pr-1">
                   <p className="text-darknavy-900 leading-none font-bold">Rina K.</p>
-                  <span className="text-2xs text-slate-400">Terverifikasi</span>
+                  <span className="text-2xs text-slate-400">Usulan Pokir</span>
                 </div>
               </div>
 
-              {/* Orbiting Satellite Node 3: Progress Card */}
+              {/* Orbiting Satellite Node 3: Complaint Card */}
               <div className="border-warm-200 animate-float absolute bottom-12 left-6 max-w-[160px] rounded-2xl border bg-white p-3 text-left shadow-xl">
                 <Badge
                   variant="outline"
                   className="text-2xs border-none bg-amber-100 px-2 py-0.5 font-bold text-amber-700"
                 >
-                  Progres
+                  Aduan Publik
                 </Badge>
                 <p className="text-darknavy-900 mt-1 line-clamp-1 text-xs font-bold">
                   Penerangan Jalan
@@ -168,13 +168,13 @@ export function Hero() {
               <div className="bg-darknavy-900 absolute right-8 bottom-6 max-w-[200px] rounded-3xl p-4 text-white shadow-2xl">
                 <div className="mb-1 flex items-center justify-between">
                   <span className="text-accent-500 text-2xs font-bold tracking-wider uppercase">
-                    Status Laporan
+                    Saluran Resmi
                   </span>
                   <CheckCircle2 className="h-4 w-4 text-emerald-400" aria-hidden="true" />
                 </div>
-                <p className="text-xl font-extrabold">98.4%</p>
+                <p className="text-xl font-extrabold">100%</p>
                 <p className="text-2xs mt-0.5 text-slate-400">
-                  Laporan terselesaikan dengan baik bulan ini.
+                  Aspirasi dan aduan diteruskan langsung ke DPRD Tapin.
                 </p>
               </div>
 

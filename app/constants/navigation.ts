@@ -7,20 +7,20 @@ export const NAV_LINKS: NavLink[] = [
   { label: 'Beranda', href: '/#beranda' },
   { label: 'Alur Aspirasi', href: '/#tentang' },
   { label: 'Keunggulan', href: '/#keunggulan' },
-  { label: 'Aspirasi Terkini', href: '/#aspirasi' },
   { label: 'FAQ', href: '/#faq' },
 ];
 
 export const FOOTER_NAV_LINKS: NavLink[] = [
   { label: 'Beranda', href: '/#beranda' },
   { label: 'Keunggulan Platform', href: '/#keunggulan' },
-  { label: 'Daftar Aspirasi', href: '/#aspirasi' },
+  { label: 'Sampaikan Aspirasi', href: '/form/aspiration' },
+  { label: 'Buat Aduan', href: '/form/complaint' },
   { label: 'FAQ', href: '/#faq' },
 ];
 
 export const MITRA_AGENCIES: { name: string; href: string }[] = [
-  { name: 'Komisi I DPRD (Pemerintahan & Hukum)', href: '/#aspirasi' },
-  { name: 'Komisi II DPRD (Ekonomi & Pertanian)', href: '/#aspirasi' },
-  { name: 'Komisi III DPRD (Pembangunan & Infrastruktur)', href: '/#aspirasi' },
-  { name: 'Sekretariat DPRD Kab. Tapin', href: '/#aspirasi' },
+  { name: 'Komisi I DPRD (Pemerintahan & Hukum)', href: '/form/complaint' },
+  { name: 'Komisi II DPRD (Ekonomi & Pertanian)', href: '/form/complaint' },
+  { name: 'Komisi III DPRD (Pembangunan & Infrastruktur)', href: '/form/complaint' },
+  { name: 'Sekretariat DPRD Kab. Tapin', href: '/form/aspiration' },
 ];
