@@ -16,8 +16,8 @@
 ├── app/
 │   ├── components/
 │   │   ├── dashboard/admin/   # Admin dashboard widgets & tab views (overview, aspirations, complaints, satisfaction, user tables & modals)
-│   │   ├── aspiration/        # Multi-step wizard widgets (identity, proposal, complaint, map-picker, photo-dropzone, region-selector, document-field, feedback-dialog)
-│   │   ├── home/              # Landing page sections & presentation widgets (hero, feed, stats, faq, track modal, etc.)
+│   │   ├── aspiration/        # Multi-step wizard widgets (identity, proposal, complaint, map-picker, photo-dropzone, region-selector, document-field, feedback-dialog, submission-success-card)
+│   │   ├── home/              # Landing page sections & presentation widgets (hero, stats, features, faq)
 │   │   ├── layout/            # Structural layout blocks (navbar, footer, admin-sidebar, breadcrumbs)
 │   │   │   └── admin-sidebar/ # Decomposed sidebar subcomponents (header, nav, user-menu, types)
 │   │   ├── shared/            # Reusable UI components shared across 2+ routes (table-pagination, etc.)
@@ -109,7 +109,7 @@
   export async function action({ request }: Route.ActionArgs) { ... }
   export default function Home({ loaderData }: Route.ComponentProps) { ... }
   ```
-- Use React Router `<Link>` and `<NavLink>` for client-side navigation (e.g. `<Link to="/form/aspiration">`). Use hash anchor links for in-page section scrolling (e.g. `<Link to="/#lacak-tiket">`).
+- Use React Router `<Link>` and `<NavLink>` for client-side navigation (e.g. `<Link to="/form/aspiration">`). Use hash anchor links for in-page section scrolling (e.g. `<Link to="/#tentang">`).
 - Use `useNavigation().state` in [`app/root.tsx`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/app/root.tsx) for page transition indicators.
 - Use `HydrateFallback` for routes requiring client-side initialization skeletons.
 
@@ -225,7 +225,7 @@
   - Granular seeders: `npm run db:seed:admin`, `npm run db:seed:representatives`, `npm run db:seed:moderators`, `npm run db:seed:tickets` (all support `ssh=true`).
   - Source data for representatives and moderators are stored as CSV files in [`scripts/data/`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/scripts/data/) and parsed at runtime via [`scripts/csv.ts`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/scripts/csv.ts). Never maintain hardcoded array constants for tabular seed data.
 - **Public Citizen Ticket Privacy (`ticket.server.ts`)**:
-  - Public ticket lookups (`TrackModal` via `POST /` and receipt via `GET /form/success/:ticketNumber`) MUST use `getPublicTicketByNumber()` / `getPublicTicketWithFeedback()` (column projection + server-side `maskNik()`), never exposing raw `reporterNik`, `reporterPhone`, `reporterEmail`, `reporterAddress`, `idCardUrl`, or `assignedTo`.
+  - Public ticketing/tracking UI (`TrackModal`, `POST /`, `#lacak-tiket`) is removed on public pages; `/form/success/:ticketNumber` returns only minimal confirmation metadata (`{ confirmation: { type, rating } }`) via `getPublicTicketWithFeedback()` without exposing `ticketNumber`, `maskedNik`, or citizen details. Server helpers `getPublicTicketByNumber()` and `getPublicTicketWithFeedback()` continue to apply strict column projection and server-side `maskNik()`, never exposing `reporterNik`, `reporterPhone`, `reporterEmail`, `reporterAddress`, `idCardUrl`, or `assignedTo`.
 - **Audit Logging Subsystem (`audit_logs`)**:
   - Administrative operations (status toggle, password reset, profile update, user deletion, user creation, avatar upload) are tracked in the `audit_logs` table.
   - Enumerated in `audit_action` enum: `STATUS_CHANGE`, `PASSWORD_RESET`, `PROFILE_UPDATE`, `USER_DELETE`, `USER_CREATE`, `AVATAR_UPLOAD`.

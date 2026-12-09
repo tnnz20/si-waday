@@ -1,3 +1,5 @@
+import { Link } from 'react-router';
+
 import { FOOTER_NAV_LINKS, MITRA_AGENCIES } from '@/constants/navigation';
 
 import { Megaphone, PhoneCall } from 'lucide-react';
@@ -27,9 +29,9 @@ export function Footer() {
             <ul className="space-y-2.5 text-xs font-medium">
               {FOOTER_NAV_LINKS.map((link) => (
                 <li key={link.label}>
-                  <a href={link.href} className="transition-colors hover:text-white">
+                  <Link to={link.href} className="transition-colors hover:text-white">
                     {link.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -43,9 +45,9 @@ export function Footer() {
             <ul className="space-y-2.5 text-xs font-medium">
               {MITRA_AGENCIES.map((agency) => (
                 <li key={agency.name}>
-                  <a href={agency.href} className="transition-colors hover:text-white">
+                  <Link to={agency.href} className="transition-colors hover:text-white">
                     {agency.name}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -73,12 +75,12 @@ export function Footer() {
             dilindungi.
           </p>
           <div className="flex gap-6">
-            <a href="/#beranda" className="transition-colors hover:text-slate-300">
+            <Link to="/#beranda" className="transition-colors hover:text-slate-300">
               Kebijakan Privasi
-            </a>
-            <a href="/#beranda" className="transition-colors hover:text-slate-300">
+            </Link>
+            <Link to="/#beranda" className="transition-colors hover:text-slate-300">
               Syarat &amp; Ketentuan
-            </a>
+            </Link>
           </div>
         </div>
       </div>

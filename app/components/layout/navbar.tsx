@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 
 import { NAV_LINKS } from '@/constants/navigation';
 
-import { ArrowRight, ChevronDown, Landmark, Megaphone, Menu, Search, X } from 'lucide-react';
+import { ArrowRight, ChevronDown, Landmark, Megaphone, Menu, X } from 'lucide-react';
 
 export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -76,14 +76,6 @@ export function Navbar() {
 
           {/* Desktop Action Buttons with Dropdown */}
           <div className="hidden items-center gap-2.5 sm:flex">
-            <a
-              href="/#lacak-tiket"
-              className="text-darknavy-900 hover:bg-warm-200/60 flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition-all"
-            >
-              <Search className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-              <span>Lacak Tiket</span>
-            </a>
-
             {/* Tulis Aspirasi Dropdown Trigger */}
             <div className="relative" ref={dropdownRef}>
               <button
@@ -203,15 +195,6 @@ export function Navbar() {
             </a>
           ))}
           <div className="border-warm-200 flex flex-col gap-2.5 border-t pt-4">
-            <a
-              href="/#lacak-tiket"
-              onClick={closeMobileMenu}
-              className="text-darknavy-900 bg-warm-100 flex w-full items-center justify-center gap-2 rounded-full py-3 text-xs font-bold"
-            >
-              <Search className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-              <span>Lacak Status Laporan</span>
-            </a>
-
             {/* Mobile: Pilihan 1 Aduan Masyarakat */}
             <Link
               to="/form/complaint"

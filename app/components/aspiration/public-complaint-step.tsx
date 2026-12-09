@@ -197,7 +197,7 @@ export function PublicComplaintStep({
                     <SelectValue placeholder="Pilih Kategori Aduan" />
                   </SelectTrigger>
                   <SelectContent>
-                    {CATEGORIES.filter((c) => c !== 'semua').map((cat) => (
+                    {CATEGORIES.map((cat) => (
                       <SelectItem key={cat} value={cat}>
                         {cat}
                       </SelectItem>

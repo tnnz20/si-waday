@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { db } from '~/db/index.server';
 import { regions, userProfiles, users } from '~/db/schema/schema';
 import { useRevokeBlobUrlsOnUnmount, useTicketSurvey } from '~/hooks/use-ticket-survey';
-import { buildTicketSubmissionFormData } from '~/lib/ticket-form';
+import { buildTicketSubmissionFormData, revokeBlobUrls } from '~/lib/ticket-form';
 import { createTicket, handleSurveyAction } from '~/lib/ticket.server';
 import { extractTicketAttachments } from '~/lib/upload.server';
 import { INITIAL_IDENTITY_DATA, aspirationStepSchema, identityStepSchema } from '~/schema/form';
@@ -15,6 +15,7 @@ import { FeedbackAlertDialog } from '@/components/aspiration/feedback-alert-dial
 import { FormStepper } from '@/components/aspiration/form-stepper';
 import { IdentityStep } from '@/components/aspiration/identity-step';
 import { ProposalStep } from '@/components/aspiration/proposal-step';
+import { SubmissionSuccessCard } from '@/components/aspiration/submission-success-card';
 
 import type { IdentityFormData, UsulanFormData } from '@/types/aspiration';
 
@@ -220,12 +221,15 @@ export default function FormAspirationPage({ loaderData }: Route.ComponentProps)
     feedbackAspects,
     feedbackComment,
     isSurveySubmitting,
+    isSurveySubmitted,
     updateFeedback,
     submitSurvey,
+    resetSurvey,
   } = useTicketSurvey();
 
   // Wizard Step: 1 = Identitas & KTP, 2 = Form Usulan
   const [currentStep, setCurrentStep] = useState<1 | 2>(1);
+  const [dismissedTicketNumber, setDismissedTicketNumber] = useState('');
 
   // Step 1: Data Diri & Tanda Pengenal (KTP)
   const [identityData, setIdentityData] = useState<IdentityFormData>(INITIAL_IDENTITY_DATA);
@@ -235,7 +239,7 @@ export default function FormAspirationPage({ loaderData }: Route.ComponentProps)
   const initialDapil =
     loaderData.dapils.find((d) => d.id === initialRep?.dapilId) || loaderData.dapils[0];
 
-  const [usulanData, setUsulanData] = useState<UsulanFormData>(() => ({
+  const createInitialUsulanData = (): UsulanFormData => ({
     dapilId: initialDapil?.id || 'DAPIL-TAPIN-1',
     dapilName: initialDapil?.name || 'Dapil Tapin 1',
     representativeId: initialRep?.id || '',
@@ -252,7 +256,9 @@ export default function FormAspirationPage({ loaderData }: Route.ComponentProps)
     proposalFileName: '',
     proposalFile: null,
     photos: [],
-  }));
+  });
+
+  const [usulanData, setUsulanData] = useState<UsulanFormData>(createInitialUsulanData);
 
   useRevokeBlobUrlsOnUnmount([
     identityData.idCardPreviewUrl,
@@ -260,8 +266,10 @@ export default function FormAspirationPage({ loaderData }: Route.ComponentProps)
   ]);
 
   const isSubmitting = submitFetcher.state !== 'idle';
-  const ticketNumber = submitFetcher.data?.ticketNumber || '';
-  const isFeedbackDialogOpen = Boolean(ticketNumber);
+  const rawTicketNumber = submitFetcher.data?.ticketNumber || '';
+  const ticketNumber =
+    rawTicketNumber && rawTicketNumber !== dismissedTicketNumber ? rawTicketNumber : '';
+  const isFeedbackDialogOpen = Boolean(ticketNumber) && !isSurveySubmitted;
 
   useEffect(() => {
     if (submitFetcher.data && !submitFetcher.data.success && submitFetcher.data.error) {
@@ -314,69 +322,93 @@ export default function FormAspirationPage({ loaderData }: Route.ComponentProps)
     submitSurvey(ticketNumber);
   };
 
+  const handleCreateAnother = () => {
+    revokeBlobUrls([
+      identityData.idCardPreviewUrl,
+      ...(usulanData.photos?.map((p) => p.previewUrl) || []),
+    ]);
+    setDismissedTicketNumber(rawTicketNumber);
+    resetSurvey();
+    setCurrentStep(1);
+    setIdentityData(INITIAL_IDENTITY_DATA);
+    setUsulanData(createInitialUsulanData());
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
     <div className="py-8 sm:py-12 md:py-16">
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         {/* Context Navigation & Switch Link */}
-        <div className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-2 text-xs">
+        {!isSurveySubmitted ? (
+          <div className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+            <div className="flex items-center gap-2 text-xs">
+              <Link
+                to="/"
+                className="text-darknavy-900 hover:text-accent-500 inline-flex items-center gap-1.5 font-bold transition-colors"
+              >
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                <span>Kembali ke Beranda</span>
+              </Link>
+              <span className="text-slate-300">/</span>
+              <span className="font-medium text-slate-500">Aspirasi Pokir Dapil</span>
+            </div>
+
             <Link
-              to="/"
-              className="text-darknavy-900 hover:text-accent-500 inline-flex items-center gap-1.5 font-bold transition-colors"
+              to="/form/complaint"
+              className="border-warm-300 hover:border-accent-300 hover:bg-accent-50/50 hover:text-accent-600 inline-flex items-center gap-2 rounded-full border bg-white px-4 py-2 text-xs font-bold text-slate-600 shadow-xs transition-all"
             >
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              <span>Kembali ke Beranda</span>
+              <Megaphone className="text-accent-500 h-3.5 w-3.5" aria-hidden="true" />
+              <span>Ingin lapor keluhan fasilitas umum? Tulis Aduan Masyarakat &rarr;</span>
             </Link>
-            <span className="text-slate-300">/</span>
-            <span className="font-medium text-slate-500">Aspirasi Pokir Dapil</span>
           </div>
+        ) : null}
 
-          <Link
-            to="/form/complaint"
-            className="border-warm-300 hover:border-accent-300 hover:bg-accent-50/50 hover:text-accent-600 inline-flex items-center gap-2 rounded-full border bg-white px-4 py-2 text-xs font-bold text-slate-600 shadow-xs transition-all"
-          >
-            <Megaphone className="text-accent-500 h-3.5 w-3.5" aria-hidden="true" />
-            <span>Ingin lapor keluhan fasilitas umum? Tulis Aduan Masyarakat &rarr;</span>
-          </Link>
-        </div>
-
-        {/* Stepper Progress Bar */}
-        <FormStepper
-          currentStep={currentStep}
-          onStepClick={(step) => {
-            if (step === 1) handleBackToIdentity();
-            else handleGoToStepTwo();
-          }}
-          reporterName={identityData.fullName}
-          canGoToStepTwo={Boolean(identityData.fullName && identityData.nik)}
-          stepTwoTitle="Form Usulan Aspirasi Dapil"
-          stepTwoSubtitle="Tujuan Dapil DPRD Tapin & DPR RI"
-        />
-
-        {/* Dynamic Step View */}
-        {currentStep === 1 ? (
-          <IdentityStep
-            data={identityData}
-            aspirationType="dapil"
-            onChange={handleIdentityChange}
-            onNext={handleGoToStepTwo}
+        {isSurveySubmitted ? (
+          <SubmissionSuccessCard
+            type="dapil"
+            rating={feedbackRating}
+            onCreateAnother={handleCreateAnother}
           />
         ) : (
-          <ProposalStep
-            data={usulanData}
-            onChange={handleUsulanChange}
-            onBack={handleBackToIdentity}
-            onSubmit={handleSubmitDapil}
-            isSubmitting={isSubmitting}
-            representatives={loaderData.representatives}
-            dapils={loaderData.dapils}
-          />
+          <>
+            {/* Stepper Progress Bar */}
+            <FormStepper
+              currentStep={currentStep}
+              onStepClick={(step) => {
+                if (step === 1) handleBackToIdentity();
+                else handleGoToStepTwo();
+              }}
+              reporterName={identityData.fullName}
+              canGoToStepTwo={Boolean(identityData.fullName && identityData.nik)}
+              stepTwoTitle="Form Usulan Aspirasi Dapil"
+              stepTwoSubtitle="Tujuan Dapil DPRD Tapin & DPR RI"
+            />
+
+            {/* Dynamic Step View */}
+            {currentStep === 1 ? (
+              <IdentityStep
+                data={identityData}
+                aspirationType="dapil"
+                onChange={handleIdentityChange}
+                onNext={handleGoToStepTwo}
+              />
+            ) : (
+              <ProposalStep
+                data={usulanData}
+                onChange={handleUsulanChange}
+                onBack={handleBackToIdentity}
+                onSubmit={handleSubmitDapil}
+                isSubmitting={isSubmitting}
+                representatives={loaderData.representatives}
+                dapils={loaderData.dapils}
+              />
+            )}
+          </>
         )}
 
         {/* Post-Form Mandatory Feedback Alert Dialog */}
         <FeedbackAlertDialog
           isOpen={isFeedbackDialogOpen}
-          ticketNumber={ticketNumber}
           aspirationType="dapil"
           rating={feedbackRating}
           aspects={feedbackAspects}

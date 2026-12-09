@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { useFetcher, useNavigate } from 'react-router';
+import { useFetcher } from 'react-router';
 import { toast } from 'sonner';
 import { revokeBlobUrls } from '~/lib/ticket-form';
 
@@ -25,10 +25,9 @@ const DEFAULT_SELECTED_ASPECTS = [CSAT_ASPECT_OPTIONS[0], CSAT_ASPECT_OPTIONS[1]
 
 /**
  * Shared citizen satisfaction survey hook handling submission state,
- * server error handling, and safe post-persistence navigation to the receipt page.
+ * server error handling, and in-page completion state without exposing ticket numbers.
  */
 export function useTicketSurvey() {
-  const navigate = useNavigate();
   const surveyFetcher = useFetcher<{ success: boolean; error?: string }>();
   const prevStateRef = useRef(surveyFetcher.state);
   const pendingTicketRef = useRef('');
@@ -36,20 +35,19 @@ export function useTicketSurvey() {
   const [feedbackRating, setFeedbackRating] = useState(5);
   const [feedbackAspects, setFeedbackAspects] = useState<string[]>(DEFAULT_SELECTED_ASPECTS);
   const [feedbackComment, setFeedbackComment] = useState('');
+  const [clearedSurveyData, setClearedSurveyData] = useState<unknown>(null);
 
   useEffect(() => {
     const prevState = prevStateRef.current;
     prevStateRef.current = surveyFetcher.state;
 
     if (prevState !== 'idle' && surveyFetcher.state === 'idle' && pendingTicketRef.current) {
-      const targetTicket = pendingTicketRef.current;
       pendingTicketRef.current = '';
 
       if (surveyFetcher.data?.success) {
         toast.success('Terima kasih atas penilaian Anda!', {
-          description: `Bukti registrasi resmi dengan nomor ${targetTicket} siap dicetak.`,
+          description: 'Laporan dan penilaian Anda telah berhasil diterima oleh SI-WADAY.',
         });
-        navigate(`/form/success/${encodeURIComponent(targetTicket)}`);
       } else {
         toast.error('Gagal Menyimpan Survei', {
           description:
@@ -58,11 +56,14 @@ export function useTicketSurvey() {
         });
       }
     }
-  }, [surveyFetcher.state, surveyFetcher.data, navigate]);
+  }, [surveyFetcher.state, surveyFetcher.data]);
 
   const submitSurvey = (ticketNumber: string) => {
     if (!ticketNumber || surveyFetcher.state !== 'idle') return;
     pendingTicketRef.current = ticketNumber;
+    if (clearedSurveyData !== null) {
+      setClearedSurveyData(null);
+    }
 
     const formData = new FormData();
     formData.append('intent', 'submit_survey');
@@ -74,16 +75,30 @@ export function useTicketSurvey() {
     surveyFetcher.submit(formData, { method: 'post' });
   };
 
+  const resetSurvey = () => {
+    pendingTicketRef.current = '';
+    setClearedSurveyData(surveyFetcher.data ?? null);
+    setFeedbackRating(5);
+    setFeedbackAspects(DEFAULT_SELECTED_ASPECTS);
+    setFeedbackComment('');
+  };
+
   return {
     feedbackRating,
     feedbackAspects,
     feedbackComment,
     isSurveySubmitting: surveyFetcher.state !== 'idle',
+    isSurveySubmitted: Boolean(
+      surveyFetcher.data?.success &&
+      surveyFetcher.state === 'idle' &&
+      surveyFetcher.data !== clearedSurveyData
+    ),
     updateFeedback: (updates: { rating?: number; aspects?: string[]; feedback?: string }) => {
       if (updates.rating !== undefined) setFeedbackRating(updates.rating);
       if (updates.aspects !== undefined) setFeedbackAspects(updates.aspects);
       if (updates.feedback !== undefined) setFeedbackComment(updates.feedback);
     },
     submitSurvey,
+    resetSurvey,
   };
 }
