@@ -35,6 +35,7 @@ export function useTicketSurvey() {
   const [feedbackRating, setFeedbackRating] = useState(5);
   const [feedbackAspects, setFeedbackAspects] = useState<string[]>(DEFAULT_SELECTED_ASPECTS);
   const [feedbackComment, setFeedbackComment] = useState('');
+  const [clearedSurveyData, setClearedSurveyData] = useState<unknown>(null);
 
   useEffect(() => {
     const prevState = prevStateRef.current;
@@ -45,7 +46,7 @@ export function useTicketSurvey() {
 
       if (surveyFetcher.data?.success) {
         toast.success('Terima kasih atas penilaian Anda!', {
-          description: 'Aspirasi dan penilaian Anda telah berhasil diterima oleh SI-WADAY.',
+          description: 'Laporan dan penilaian Anda telah berhasil diterima oleh SI-WADAY.',
         });
       } else {
         toast.error('Gagal Menyimpan Survei', {
@@ -60,6 +61,9 @@ export function useTicketSurvey() {
   const submitSurvey = (ticketNumber: string) => {
     if (!ticketNumber || surveyFetcher.state !== 'idle') return;
     pendingTicketRef.current = ticketNumber;
+    if (clearedSurveyData !== null) {
+      setClearedSurveyData(null);
+    }
 
     const formData = new FormData();
     formData.append('intent', 'submit_survey');
@@ -71,17 +75,30 @@ export function useTicketSurvey() {
     surveyFetcher.submit(formData, { method: 'post' });
   };
 
+  const resetSurvey = () => {
+    pendingTicketRef.current = '';
+    setClearedSurveyData(surveyFetcher.data ?? null);
+    setFeedbackRating(5);
+    setFeedbackAspects(DEFAULT_SELECTED_ASPECTS);
+    setFeedbackComment('');
+  };
+
   return {
     feedbackRating,
     feedbackAspects,
     feedbackComment,
     isSurveySubmitting: surveyFetcher.state !== 'idle',
-    isSurveySubmitted: Boolean(surveyFetcher.data?.success && surveyFetcher.state === 'idle'),
+    isSurveySubmitted: Boolean(
+      surveyFetcher.data?.success &&
+      surveyFetcher.state === 'idle' &&
+      surveyFetcher.data !== clearedSurveyData
+    ),
     updateFeedback: (updates: { rating?: number; aspects?: string[]; feedback?: string }) => {
       if (updates.rating !== undefined) setFeedbackRating(updates.rating);
       if (updates.aspects !== undefined) setFeedbackAspects(updates.aspects);
       if (updates.feedback !== undefined) setFeedbackComment(updates.feedback);
     },
     submitSurvey,
+    resetSurvey,
   };
 }

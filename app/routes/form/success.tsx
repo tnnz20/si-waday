@@ -24,25 +24,26 @@ export const meta: Route.MetaFunction = () => {
 export async function loader({ params }: Route.LoaderArgs) {
   const ticketNumber = params.ticketNumber;
   if (!ticketNumber) {
-    return { ticket: null, feedback: null, ticketNumber: '' };
+    return { confirmation: null };
   }
 
   const result = await getPublicTicketWithFeedback(ticketNumber);
   if (!result) {
-    return { ticket: null, feedback: null, ticketNumber };
+    return { confirmation: null };
   }
 
   return {
-    ticket: result.ticket,
-    feedback: result.feedback,
-    ticketNumber,
+    confirmation: {
+      type: result.ticket.type,
+      rating: result.feedback?.rating ?? null,
+    },
   };
 }
 
 export default function SuccessPage({ loaderData }: Route.ComponentProps) {
-  const { ticket, feedback } = loaderData;
+  const { confirmation } = loaderData;
 
-  if (!ticket) {
+  if (!confirmation) {
     return (
       <div className="mx-auto flex min-h-120 max-w-xl flex-col items-center justify-center px-4 py-16 text-center">
         <div className="border-warm-200 bg-warm-50 flex h-16 w-16 items-center justify-center rounded-2xl border text-slate-400 shadow-sm">
@@ -74,10 +75,10 @@ export default function SuccessPage({ loaderData }: Route.ComponentProps) {
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
+    <div className="px-4 py-8 sm:px-6 sm:py-12">
       <SubmissionSuccessCard
-        type={ticket.type === 'dapil' ? 'dapil' : 'masyarakat'}
-        rating={feedback?.rating ?? null}
+        type={confirmation.type === 'dapil' ? 'dapil' : 'masyarakat'}
+        rating={confirmation.rating}
       />
     </div>
   );

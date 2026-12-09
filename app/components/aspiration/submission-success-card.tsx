@@ -11,15 +11,21 @@ import { CheckCircle2, FileCheck2, Home, PlusCircle, Star } from 'lucide-react';
 export interface SubmissionSuccessCardProps {
   type: 'dapil' | 'masyarakat';
   rating?: number | null;
+  onCreateAnother?: () => void;
 }
 
 /**
  * Confirmation card shown to citizens after completing submission and CSAT survey,
  * intentionally omitting internal ticket numbers and tracking controls.
  */
-export function SubmissionSuccessCard({ type, rating }: SubmissionSuccessCardProps) {
+export function SubmissionSuccessCard({
+  type,
+  rating,
+  onCreateAnother,
+}: SubmissionSuccessCardProps) {
   const isDapil = type === 'dapil';
   const createAnotherHref = isDapil ? '/form/aspiration' : '/form/complaint';
+  const createAnotherLabel = isDapil ? 'Sampaikan Aspirasi Lain' : 'Buat Aduan Baru';
 
   return (
     <div className="mx-auto max-w-3xl py-4">
@@ -108,15 +114,26 @@ export function SubmissionSuccessCard({ type, rating }: SubmissionSuccessCardPro
               </Link>
             </Button>
 
-            <Button
-              asChild
-              className="coral-glow bg-accent-500 hover:bg-accent-600 rounded-full font-bold text-white shadow-md"
-            >
-              <a href={createAnotherHref}>
+            {onCreateAnother ? (
+              <Button
+                type="button"
+                onClick={onCreateAnother}
+                className="coral-glow bg-accent-500 hover:bg-accent-600 rounded-full font-bold text-white shadow-md"
+              >
                 <PlusCircle className="mr-1.5 h-4 w-4" aria-hidden="true" />
-                <span>{isDapil ? 'Sampaikan Aspirasi Lain' : 'Buat Aduan Baru'}</span>
-              </a>
-            </Button>
+                <span>{createAnotherLabel}</span>
+              </Button>
+            ) : (
+              <Button
+                asChild
+                className="coral-glow bg-accent-500 hover:bg-accent-600 rounded-full font-bold text-white shadow-md"
+              >
+                <Link to={createAnotherHref}>
+                  <PlusCircle className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                  <span>{createAnotherLabel}</span>
+                </Link>
+              </Button>
+            )}
           </div>
         </CardContent>
       </Card>

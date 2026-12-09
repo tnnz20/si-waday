@@ -78,9 +78,8 @@ export function ComplaintsTab({ tickets }: ComplaintsTabProps) {
   }, [tickets]);
 
   const categoryList = React.useMemo(() => {
-    const base = CATEGORIES.filter((c) => c !== 'semua');
     const merged = new Set<string>([
-      ...base,
+      ...CATEGORIES,
       ...tickets.map((t) => t.categoryOrKamus).filter(Boolean),
     ]);
     return Array.from(merged).sort();

@@ -1,7 +1,6 @@
 import type { Category } from '@/types/aspiration';
 
 export const CATEGORIES: Category[] = [
-  'semua',
   'Infrastruktur',
   'Pelayanan Publik',
   'Kebersihan & Lingkungan',
