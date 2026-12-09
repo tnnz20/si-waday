@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 
 import type { AuthUserPayload } from '@/lib/auth.server';
 
+import { TicketStatusBadge } from '@/components/shared/ticket-status-badge';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -15,7 +16,7 @@ import {
 } from '@/components/ui/empty';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
-import { ADMIN_STATUS_META, type DashboardOverviewStats } from '@/constants/admin-data';
+import { type DashboardOverviewStats } from '@/constants/admin-data';
 
 import {
   ArrowUpRight,
@@ -103,8 +104,8 @@ export function OverviewTab({ stats, currentUser }: OverviewTabProps) {
               <CardTitle className="text-xs font-bold tracking-wider text-slate-500 uppercase">
                 Total Laporan Masuk
               </CardTitle>
-              <div className="bg-darknavy-900 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-xs">
-                <TrendingUp className="text-accent-400 h-4.5 w-4.5" />
+              <div className="border-accent-200 bg-accent-50 text-accent-600 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border shadow-2xs">
+                <TrendingUp className="h-4.5 w-4.5" />
               </div>
             </CardHeader>
             <CardContent className="p-5 pt-0 sm:p-6 sm:pt-0">
@@ -114,7 +115,7 @@ export function OverviewTab({ stats, currentUser }: OverviewTabProps) {
                 </span>
                 <Badge
                   variant="outline"
-                  className="text-2xs border-emerald-200 bg-emerald-50 px-2 py-0.5 font-bold whitespace-nowrap text-emerald-600"
+                  className="text-2xs border-status-completed-border bg-status-completed-bg text-status-completed-text px-2 py-0.5 font-bold whitespace-nowrap"
                 >
                   +{stats.monthlyTicketsCount} bln ini
                 </Badge>
@@ -131,7 +132,7 @@ export function OverviewTab({ stats, currentUser }: OverviewTabProps) {
               <CardTitle className="text-xs font-bold tracking-wider text-slate-500 uppercase">
                 Tingkat Penyelesaian
               </CardTitle>
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-600 shadow-xs">
+              <div className="border-status-completed-border bg-status-completed-bg text-status-completed-text flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border shadow-2xs">
                 <CheckCircle2 className="h-4.5 w-4.5" />
               </div>
             </CardHeader>
@@ -142,7 +143,7 @@ export function OverviewTab({ stats, currentUser }: OverviewTabProps) {
                 </span>
                 <Badge
                   variant="outline"
-                  className="text-2xs border-amber-200 bg-amber-50 px-2 py-0.5 font-bold whitespace-nowrap text-amber-700"
+                  className="text-2xs border-status-pending-border bg-status-pending-bg text-status-pending-text px-2 py-0.5 font-bold whitespace-nowrap"
                 >
                   {stats.pendingVerificationCount} Antrean
                 </Badge>
@@ -159,7 +160,7 @@ export function OverviewTab({ stats, currentUser }: OverviewTabProps) {
               <CardTitle className="text-xs font-bold tracking-wider text-slate-500 uppercase">
                 Rata-rata Respon SLA
               </CardTitle>
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 text-blue-600 shadow-xs">
+              <div className="border-status-verified-border bg-status-verified-bg text-status-verified-text flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border shadow-2xs">
                 <Clock className="h-4.5 w-4.5" />
               </div>
             </CardHeader>
@@ -180,8 +181,8 @@ export function OverviewTab({ stats, currentUser }: OverviewTabProps) {
                     variant="outline"
                     className={`text-2xs px-2 py-0.5 font-bold whitespace-nowrap ${
                       slaOnTarget
-                        ? 'border-emerald-200 bg-emerald-50 text-emerald-600'
-                        : 'border-amber-200 bg-amber-50 text-amber-700'
+                        ? 'border-status-completed-border bg-status-completed-bg text-status-completed-text'
+                        : 'border-status-pending-border bg-status-pending-bg text-status-pending-text'
                     }`}
                   >
                     {slaOnTarget ? '< 24 Jam' : '> 24 Jam'}
@@ -202,7 +203,7 @@ export function OverviewTab({ stats, currentUser }: OverviewTabProps) {
               <CardTitle className="text-xs font-bold tracking-wider text-slate-500 uppercase">
                 Kepuasan Aplikasi (CSAT)
               </CardTitle>
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 text-amber-500 shadow-xs">
+              <div className="border-status-pending-border bg-status-pending-bg text-status-pending-dot flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border shadow-2xs">
                 <Star className="h-4.5 w-4.5 fill-amber-400" />
               </div>
             </CardHeader>
@@ -280,7 +281,6 @@ export function OverviewTab({ stats, currentUser }: OverviewTabProps) {
                 <div className="divide-warm-100 divide-y">
                   {stats.recentTickets.map((ticket) => {
                     const isDapil = ticket.type === 'dapil';
-                    const status = ADMIN_STATUS_META[ticket.status];
                     const detailHref = isDapil
                       ? `/dashboard/aspirations/${ticket.ticketNumber}`
                       : `/dashboard/complaints/${ticket.ticketNumber}`;
@@ -335,13 +335,7 @@ export function OverviewTab({ stats, currentUser }: OverviewTabProps) {
                         </div>
 
                         <div className="flex shrink-0 items-center justify-between gap-3 pl-13 sm:justify-end sm:pl-0">
-                          <Badge
-                            variant="outline"
-                            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${status.bg} ${status.text}`}
-                          >
-                            <span className={`h-2 w-2 rounded-full ${status.dot}`} />
-                            <span>{status.label}</span>
-                          </Badge>
+                          <TicketStatusBadge status={ticket.status} size="md" />
 
                           <Tooltip>
                             <TooltipTrigger asChild>
