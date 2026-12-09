@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { toast } from 'sonner';
 import { getPublicTicketWithFeedback } from '~/lib/ticket.server';
 
+import { TicketStatusBadge } from '@/components/shared/ticket-status-badge';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -282,12 +283,12 @@ export default function SuccessPage({ loaderData }: Route.ComponentProps) {
 
             <div className="flex flex-col justify-between gap-1 p-3.5 sm:flex-row sm:items-center">
               <span className="font-medium text-slate-500">Status Tindak Lanjut</span>
-              <Badge
-                variant="outline"
-                className="self-start border-amber-300 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800 sm:self-auto"
-              >
-                Menunggu Verifikasi (1x24 Jam)
-              </Badge>
+              <TicketStatusBadge
+                status="menunggu_verifikasi"
+                size="md"
+                label="Menunggu Verifikasi (1x24 Jam)"
+                className="self-start sm:self-auto"
+              />
             </div>
 
             {feedback ? (

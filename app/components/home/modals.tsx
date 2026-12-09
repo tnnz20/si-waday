@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 
 import { useFetcher } from 'react-router';
 
-import { Badge } from '@/components/ui/badge';
+import { TicketStatusBadge } from '@/components/shared/ticket-status-badge';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -41,30 +41,25 @@ interface TrackedTicketData {
   agency?: string | null;
 }
 
-const STATUS_CONFIG: Record<string, { label: string; badgeClass: string; step: number }> = {
+const STATUS_CONFIG: Record<string, { label: string; step: number }> = {
   menunggu_verifikasi: {
     label: 'Menunggu Verifikasi',
-    badgeClass: 'bg-amber-100 text-amber-800 border-amber-200',
     step: 1,
   },
   terverifikasi: {
     label: 'Terverifikasi',
-    badgeClass: 'bg-sky-100 text-sky-800 border-sky-200',
     step: 2,
   },
   sedang_diproses: {
     label: 'Sedang Diproses',
-    badgeClass: 'bg-indigo-100 text-indigo-800 border-indigo-200',
     step: 3,
   },
   selesai: {
     label: 'Selesai Ditangani',
-    badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200',
     step: 4,
   },
   ditolak: {
     label: 'Ditolak',
-    badgeClass: 'bg-rose-100 text-rose-800 border-rose-200',
     step: 2,
   },
 };
@@ -143,12 +138,12 @@ export function TrackModal({ isOpen, ticketId, onClose }: TrackModalProps) {
                     Pelapor: <span className="font-semibold">{ticket.reporterName}</span>
                   </p>
                 </div>
-                <Badge
-                  variant="outline"
-                  className={`text-2xs px-3 py-1 font-bold ${statusConfig.badgeClass}`}
-                >
-                  {statusConfig.label}
-                </Badge>
+                <TicketStatusBadge
+                  status={ticket.status}
+                  size="xs"
+                  label={statusConfig.label}
+                  className="shrink-0"
+                />
               </div>
 
               {/* Content Overview */}

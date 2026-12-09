@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 
 import { getInitials } from '@/lib/utils';
 
+import { AccountStatusBadge } from '@/components/shared/account-status-badge';
 import { TablePagination } from '@/components/shared/table-pagination';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -228,7 +229,7 @@ export function ModeratorsTab({ moderators, searchQuery }: ModeratorsTabProps) {
           {/* Dapil Filter */}
           <div className="border-warm-200/80 mt-4 flex flex-wrap items-center gap-3 border-t pt-4">
             <span className="text-xs font-bold text-slate-500 uppercase">Filter Wilayah:</span>
-            <div className="w-[220px]">
+            <div className="w-55">
               <Select value={filterDapil} onValueChange={setFilterDapil}>
                 <SelectTrigger className="border-warm-300 text-darknavy-900 focus:ring-accent-500 h-9 rounded-xl bg-white text-xs font-semibold shadow-2xs">
                   <SelectValue placeholder="Semua Dapil" />
@@ -285,19 +286,18 @@ export function ModeratorsTab({ moderators, searchQuery }: ModeratorsTabProps) {
                         <span>{mod.email}</span>
                       </div>
                     </td>
-                    <td className="px-4 py-3.5">
+                    <td className="px-4 py-3.5 whitespace-nowrap">
                       <DapilBadge dapil={mod.dapilName} />
                     </td>
-                    <td className="px-4 py-3.5 text-center">
-                      {mod.isActive ? (
-                        <span className="text-2xs inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 font-extrabold text-emerald-800">
-                          ● Aktif
-                        </span>
-                      ) : (
-                        <span className="text-2xs inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 font-bold text-slate-500">
-                          ○ Nonaktif
-                        </span>
-                      )}
+                    <td className="px-4 py-3.5 text-center whitespace-nowrap">
+                      <AccountStatusBadge
+                        isActive={mod.isActive}
+                        title={`Klik untuk ${mod.isActive ? 'nonaktifkan' : 'aktifkan'} akun`}
+                        onClick={() => {
+                          setSelectedUser(mod);
+                          setIsStatusDialogOpen(true);
+                        }}
+                      />
                     </td>
                     <td className="px-4 py-3.5 text-center">
                       <DropdownMenu>
@@ -312,7 +312,7 @@ export function ModeratorsTab({ moderators, searchQuery }: ModeratorsTabProps) {
                             <MoreHorizontal className="h-4 w-4" />
                           </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-48 rounded-2xl shadow-xl">
+                        <DropdownMenuContent align="end" className="min-w-44 rounded-2xl shadow-xl">
                           <DropdownMenuLabel>Aksi Moderator</DropdownMenuLabel>
                           <DropdownMenuItem asChild>
                             <Link

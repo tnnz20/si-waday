@@ -3,10 +3,18 @@ import { and, count, eq, inArray } from 'drizzle-orm';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { normalizeKecamatanName } from '../app/constants/admin-data';
+import { AUDIT_ACTION_LABELS, normalizeKecamatanName } from '../app/constants/admin-data';
 import { ALL_DAPIL_LIST, DAPIL_DISTRICTS_MAP, KECAMATAN_TAPIN_LIST } from '../app/constants/tapin';
 import { db } from '../app/db/index.server';
-import { auditLogs, regions, tickets, userProfiles, users } from '../app/db/schema/schema';
+import {
+  auditActionEnum,
+  auditLogs,
+  regions,
+  tickets,
+  userProfiles,
+  users,
+} from '../app/db/schema/schema';
+import { resolvePaginationPage } from '../app/hooks/use-ticket-table-pagination';
 import { signAccessToken } from '../app/lib/auth.server';
 import { resolveRegionIdByName } from '../app/lib/region.server';
 import { ACCESS_COOKIE_NAME } from '../app/lib/session.server';
@@ -62,6 +70,38 @@ test('master Tapin districts and Dapil constants include all 12 districts and Da
     ),
     true
   );
+});
+
+test('resolvePaginationPage resets to page 1 on filter change and clamps out-of-range pages only when filter stays unchanged', () => {
+  // Reproduces Page 4 (39 items) -> filter "Golkar" (20 items = 2 pages): must land on Page 1, NOT Page 2
+  assert.deepEqual(
+    resolvePaginationPage({ currentPage: 4, totalItems: 20, pageSize: 10, filterChanged: true }),
+    { totalPages: 2, safeCurrentPage: 1 }
+  );
+
+  // Same-filter shrinkage (item #31 deleted on Page 4 -> 30 items left): must clamp to Page 3
+  assert.deepEqual(
+    resolvePaginationPage({ currentPage: 4, totalItems: 30, pageSize: 10, filterChanged: false }),
+    { totalPages: 3, safeCurrentPage: 3 }
+  );
+
+  // Normal pagination inside valid range stays unchanged
+  assert.deepEqual(
+    resolvePaginationPage({ currentPage: 2, totalItems: 30, pageSize: 10, filterChanged: false }),
+    { totalPages: 3, safeCurrentPage: 2 }
+  );
+
+  // Empty result resets safely to Page 1 with 0 totalPages
+  assert.deepEqual(
+    resolvePaginationPage({ currentPage: 3, totalItems: 0, pageSize: 10, filterChanged: false }),
+    { totalPages: 0, safeCurrentPage: 1 }
+  );
+});
+
+test('AUDIT_ACTION_LABELS covers every database auditActionEnum value', () => {
+  for (const action of auditActionEnum.enumValues) {
+    assert.ok(AUDIT_ACTION_LABELS[action], `Missing label for audit action ${action}`);
+  }
 });
 
 test('dashboard queries, RBAC fail-closed moderator scope, resolvedAt preservation, no-op guard, and scoped CSAT', async () => {
