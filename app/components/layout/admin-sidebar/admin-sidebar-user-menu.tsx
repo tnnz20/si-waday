@@ -8,7 +8,7 @@ import { cn, getInitials } from '@/lib/utils';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
-import { ChevronRight, ChevronsUpDown, LogOut, Sparkles, User } from 'lucide-react';
+import { ChevronRight, ChevronsUpDown, LogOut, User } from 'lucide-react';
 
 interface AdminSidebarUserMenuProps {
   currentUser?: AuthUserPayload;
@@ -117,22 +117,7 @@ export function AdminSidebarUserMenu({
 
           <div className="border-warm-200/80 my-1 border-t" />
 
-          {/* Menu Option 1: Upgrade plan */}
-          <button
-            type="button"
-            onClick={() => {
-              toast.info('Status Lisensi Sistem', {
-                description: 'Sistem SI-WADAY DPRD Kabupaten Tapin aktif dengan lisensi penuh.',
-              });
-              setUserMenuOpen(false);
-            }}
-            className="hover:bg-warm-100/80 text-darknavy-900 group flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold transition-colors"
-          >
-            <Sparkles className="text-accent-500 h-4 w-4 shrink-0" />
-            <span>Upgrade plan</span>
-          </button>
-
-          {/* Menu Option 2: Profile */}
+          {/* Menu Option: Profile */}
           <button
             type="button"
             onClick={() => {

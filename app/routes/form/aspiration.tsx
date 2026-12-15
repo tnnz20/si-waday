@@ -27,11 +27,11 @@ import { ArrowLeft, Megaphone } from 'lucide-react';
 import type { Route } from './+types/aspiration';
 
 export const meta: Route.MetaFunction = () => [
-  { title: `Formulir Usulan Aspirasi Dapil DPRD & DPR RI - ${APP_NAME}` },
+  { title: `Formulir Usulan Aspirasi Dapil DPRD Tapin - ${APP_NAME}` },
   {
     name: 'description',
     content:
-      'Layanan resmi penyampaian Aspirasi Pokir DPRD Kabupaten Tapin dan DPR RI Dapil Kalimantan Selatan I dengan verifikasi identitas e-KTP.',
+      'Layanan resmi penyampaian Aspirasi Pokir DPRD Kabupaten Tapin dengan verifikasi identitas e-KTP.',
   },
 ];
 
@@ -234,10 +234,14 @@ export default function FormAspirationPage({ loaderData }: Route.ComponentProps)
   // Step 1: Data Diri & Tanda Pengenal (KTP)
   const [identityData, setIdentityData] = useState<IdentityFormData>(INITIAL_IDENTITY_DATA);
 
-  // Step 2: Form Usulan Aspirasi Dapil DPRD (dynamically initialized from loaderData)
-  const initialRep = loaderData.representatives[0];
-  const initialDapil =
-    loaderData.dapils.find((d) => d.id === initialRep?.dapilId) || loaderData.dapils[0];
+  // Step 2: Form Usulan Aspirasi Dapil DPRD (only Dapil 1-3 Kab. Tapin)
+  const dprdDapils = loaderData.dapils.filter((d) => d.id !== 'DAPIL-KALSEL-1');
+  const dprdRepresentatives = loaderData.representatives.filter(
+    (rep) => rep.role !== 'dpr' && rep.dapilId !== 'DAPIL-KALSEL-1'
+  );
+
+  const initialRep = dprdRepresentatives[0];
+  const initialDapil = dprdDapils.find((d) => d.id === initialRep?.dapilId) || dprdDapils[0];
 
   const createInitialUsulanData = (): UsulanFormData => ({
     dapilId: initialDapil?.id || 'DAPIL-TAPIN-1',
@@ -291,7 +295,7 @@ export default function FormAspirationPage({ loaderData }: Route.ComponentProps)
     setCurrentStep(2);
     window.scrollTo({ top: 100, behavior: 'smooth' });
     toast.info('Data diri & identitas terverifikasi.', {
-      description: 'Silakan isi rincian usulan untuk perwakilan DPRD Tapin atau DPR RI.',
+      description: 'Silakan isi rincian usulan untuk perwakilan DPRD Kabupaten Tapin.',
     });
   };
 
@@ -381,7 +385,7 @@ export default function FormAspirationPage({ loaderData }: Route.ComponentProps)
               reporterName={identityData.fullName}
               canGoToStepTwo={Boolean(identityData.fullName && identityData.nik)}
               stepTwoTitle="Form Usulan Aspirasi Dapil"
-              stepTwoSubtitle="Tujuan Dapil DPRD Tapin & DPR RI"
+              stepTwoSubtitle="Tujuan Dapil DPRD Kab. Tapin"
             />
 
             {/* Dynamic Step View */}
@@ -399,8 +403,8 @@ export default function FormAspirationPage({ loaderData }: Route.ComponentProps)
                 onBack={handleBackToIdentity}
                 onSubmit={handleSubmitDapil}
                 isSubmitting={isSubmitting}
-                representatives={loaderData.representatives}
-                dapils={loaderData.dapils}
+                representatives={dprdRepresentatives}
+                dapils={dprdDapils}
               />
             )}
           </>
