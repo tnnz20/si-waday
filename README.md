@@ -56,6 +56,7 @@ Wadah Aspirasi & Aduan Warga.
 ├── tests/                 # Automated unit & integration tests (tsx --test)
 ├── compose.yaml           # Podman / Docker Compose (PostgreSQL 16 Alpine)
 ├── Dockerfile             # Multi-stage production container
+├── server.mjs             # Production Express server (trust proxy & ALLOWED_ACTION_ORIGINS)
 ├── drizzle.config.ts      # Drizzle ORM configuration
 ├── Makefile               # Developer task automation
 ├── package.json           # Dependencies and scripts
@@ -387,8 +388,8 @@ The repository includes an automated deployment workflow [`.github/workflows/dep
 
 ### 1. Deployment Triggers
 
-- **Current Latest Tag:** `v0.2.0`
-- **Git Tag:** Pushing any release tag matching `v*.*.*` (e.g. `v0.2.0`).
+- **Current Latest Tag:** `v0.2.1`
+- **Git Tag:** Pushing any release tag matching `v*.*.*` (e.g. `v0.2.1`).
 - **Manual Dispatch:** In the GitHub repository, navigate to **Actions** > **Deploy Application** > **Run workflow** (specifying optional version tag).
 
 ### 2. Required GitHub Repository Secrets
