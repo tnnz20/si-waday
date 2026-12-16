@@ -15,19 +15,19 @@
 .
 ├── app/
 │   ├── components/
-│   │   ├── dashboard/admin/   # Admin dashboard widgets & tab views (overview, aspirations, complaints, satisfaction, user tables & modals)
+│   │   ├── dashboard/admin/   # Admin dashboard widgets & tab views (overview, aspirations, complaints, satisfaction, ticket-detail/*, user tables & modals)
 │   │   ├── aspiration/        # Multi-step wizard widgets (identity, proposal, complaint, map-picker, photo-dropzone, region-selector, document-field, feedback-dialog, submission-success-card)
 │   │   ├── home/              # Landing page sections & presentation widgets (hero, stats, features, faq)
 │   │   ├── layout/            # Structural layout blocks (navbar, footer, admin-sidebar, breadcrumbs)
 │   │   │   └── admin-sidebar/ # Decomposed sidebar subcomponents (header, nav, user-menu, types)
-│   │   ├── shared/            # Reusable UI components shared across 2+ routes (table-pagination, etc.)
+│   │   ├── shared/            # Reusable UI components shared across 2+ routes (table-pagination, status-pill, ticket-status-badge, account-status-badge)
 │   │   └── ui/                # shadcn/ui primitive components (button, dialog, sonner, input, avatar, tooltip, etc.)
 │   ├── constants/             # Static constants & datasets (aspirations.ts, faq.ts, navigation.ts, tapin.ts, admin-data.ts)
 │   ├── db/
 │   │   ├── migrations/        # Generated SQL migrations and metadata snapshots
 │   │   ├── schema/            # Drizzle table schema definitions (*.ts)
 │   │   └── index.server.ts    # Drizzle client singleton with discrete credentials
-│   ├── hooks/                 # Custom React client hooks (use-ticket-survey.ts)
+│   ├── hooks/                 # Custom React client hooks (use-ticket-survey.ts, use-ticket-table-pagination.ts)
 │   ├── layouts/               # Route shell layouts with <Outlet /> (home-layout.tsx, form-layout.tsx, admin-layout.tsx, auth-layout.tsx)
 │   ├── lib/                   # Helpers (cn(), logger.server.ts, auth.server.ts, session.server.ts, upload.server.ts, audit.server.ts, ticket.server.ts, ticket-form.ts, image-compressor.ts, map-utils.ts)
 │   ├── middleware/            # React Router 8 server middlewares (logger.server.ts, auth, etc.)
@@ -88,8 +88,14 @@
   ]),
   layout('layouts/admin-layout.tsx', [
     route('dashboard', 'routes/dashboard/overview.tsx'),
-    route('dashboard/complaints', 'routes/dashboard/complaints.tsx'),
-    route('dashboard/aspirations', 'routes/dashboard/aspirations.tsx'),
+    ...prefix('dashboard/complaints', [
+      index('routes/dashboard/complaints.tsx'),
+      route(':ticketNumber', 'routes/dashboard/complaints-detail.tsx'),
+    ]),
+    ...prefix('dashboard/aspirations', [
+      index('routes/dashboard/aspirations.tsx'),
+      route(':ticketNumber', 'routes/dashboard/aspirations-detail.tsx'),
+    ]),
     route('dashboard/satisfaction', 'routes/dashboard/satisfaction.tsx'),
     ...prefix('dashboard/users', [
       route('legislators', 'routes/dashboard/users-legislators.tsx'),
@@ -226,9 +232,10 @@
   - Source data for representatives and moderators are stored as CSV files in [`scripts/data/`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/scripts/data/) and parsed at runtime via [`scripts/csv.ts`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/scripts/csv.ts). Never maintain hardcoded array constants for tabular seed data.
 - **Public Citizen Ticket Privacy (`ticket.server.ts`)**:
   - Public ticketing/tracking UI (`TrackModal`, `POST /`, `#lacak-tiket`) is removed on public pages; `/form/success/:ticketNumber` returns only minimal confirmation metadata (`{ confirmation: { type, rating } }`) via `getPublicTicketWithFeedback()` without exposing `ticketNumber`, `maskedNik`, or citizen details. Server helpers `getPublicTicketByNumber()` and `getPublicTicketWithFeedback()` continue to apply strict column projection and server-side `maskNik()`, never exposing `reporterNik`, `reporterPhone`, `reporterEmail`, `reporterAddress`, `idCardUrl`, or `assignedTo`.
+  - Public `/form/aspiration` (`loader()` & `action()`) is scoped strictly to Kabupaten Tapin DPRD (`regions.type = 'dapil_dprd'`, `users.role = 'dprd'`, Dapil Tapin 1–3), while `/dashboard/users/legislators` manages both DPRD Tapin and DPR RI (`Dapil Kalimantan Selatan I`).
 - **Audit Logging Subsystem (`audit_logs`)**:
-  - Administrative operations (status toggle, password reset, profile update, user deletion, user creation, avatar upload) are tracked in the `audit_logs` table.
-  - Enumerated in `audit_action` enum: `STATUS_CHANGE`, `PASSWORD_RESET`, `PROFILE_UPDATE`, `USER_DELETE`, `USER_CREATE`, `AVATAR_UPLOAD`.
+  - Administrative operations (status toggle, password reset, profile update, user deletion/restoration, user creation, avatar upload, and login/logout events) are tracked in the `audit_logs` table.
+  - Enumerated in `audit_action` enum: `USER_CREATE`, `USER_LOGIN`, `USER_LOGOUT`, `STATUS_CHANGE`, `PASSWORD_RESET`, `PROFILE_UPDATE`, `AVATAR_UPLOAD`, `USER_DELETE`, `USER_RESTORE`.
   - Captured via `createAuditLog()` in [`app/lib/audit.server.ts`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/app/lib/audit.server.ts) with JSONB `details` (before/after snapshots) wrapped in fail-safe try/catch so audit failures never break primary user actions.
 - **Default User Password Policy (`DEFAULT_USER_PASSWORD`)**:
   - Passwords generated during user creation (`CreateUserDialog`) or password reset actions are strictly sourced from `process.env.DEFAULT_USER_PASSWORD`.

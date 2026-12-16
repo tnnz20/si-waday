@@ -19,19 +19,19 @@ Wadah Aspirasi & Aduan Warga.
 .
 ├── app/
 │   ├── components/        # UI components & domain presentation widgets
-│   │   ├── dashboard/     # Dashboard domain widgets (admin overview, tabs, user actions/modals)
+│   │   ├── dashboard/     # Dashboard domain widgets (admin overview, tabs, ticket-detail workbench, user actions/modals)
 │   │   ├── aspiration/    # Multi-step aspiration & complaint form wizard
-│   │   ├── home/          # Landing page sections (hero, feed, stats, faq, etc.)
+│   │   ├── home/          # Landing page sections (hero, stats, features, faq)
 │   │   ├── layout/        # Persistent navigation chrome (navbar, footer, admin-sidebar)
 │   │   │   └── admin-sidebar/ # Modular sidebar subcomponents (header, nav, user-menu, types)
-│   │   ├── shared/        # Cross-route reusable components (table-pagination, etc.)
+│   │   ├── shared/        # Cross-route reusable components (table-pagination, status-pill, ticket-status-badge, account-status-badge)
 │   │   └── ui/            # shadcn/ui primitives (button, dialog, sonner, tooltip, etc.)
 │   ├── constants/         # App-wide constants & datasets (tapin.ts, admin-data.ts, etc.)
 │   ├── db/                # Database layer (PostgreSQL + Drizzle ORM)
 │   │   ├── migrations/    # Generated SQL migration files
 │   │   ├── schema/        # Drizzle table schemas
 │   │   └── index.server.ts# Drizzle DB client instance
-│   ├── hooks/             # Custom React hooks (use-ticket-survey.ts)
+│   ├── hooks/             # Custom React hooks (use-ticket-survey.ts, use-ticket-table-pagination.ts)
 │   ├── layouts/           # Persistent layout shells with <Outlet /> (home-layout, form-layout, admin-layout, auth-layout)
 │   ├── lib/               # Helpers (logger, cn helper, auth, upload, audit, ticket.server, ticket-form, image-compressor, map-utils)
 │   ├── middleware/        # Server middlewares (request logger, etc.)
@@ -67,29 +67,28 @@ Wadah Aspirasi & Aduan Warga.
 ## Key Pages & Features
 
 - **Beranda (`/`):**
-  - Hero banner with quick navigation to citizen forms and ticket tracking.
-  - Interactive ticket tracking section (`/#lacak-tiket`).
-  - Recent public aspiration feed, real-time activity metrics, and FAQ accordion.
+  - Hero banner and CTA shortcuts to public citizen aspiration and complaint forms.
+  - Platform workflow overview, key feature cards, real-time capability highlights, and FAQ accordion.
 - **Formulir Aspirasi Dapil DPRD (`/form/aspiration`):**
   - **Langkah 1:** Validasi identitas pelapor dengan unggah & kompresi bukti e-KTP/PDF.
-  - **Langkah 2:** Pemilihan daerah pemilihan (Dapil), profil & foto anggota dewan DPRD Tapin, kamus usulan Pokir, peta interaktif Leaflet dengan batas wilayah Kabupaten Tapin (`MapPicker`), dokumen proposal opsional, dan unggah multi-foto dokumentasi (`PhotoDropzone` dengan kompresi otomatis).
-  - **Pasca-Kirim:** Penerbitan tiket `ASP-2026-XXXX`, survei Indeks Kepuasan Masyarakat (IKM) via `FeedbackAlertDialog`, lalu navigasi ke halaman bukti registrasi resmi (`/form/success/:ticketNumber`).
+  - **Langkah 2:** Pemilihan daerah pemilihan (Dapil 1–3 DPRD Kabupaten Tapin), profil & foto 25 anggota DPRD Tapin, kamus usulan Pokir, peta interaktif Leaflet dengan batas wilayah Kabupaten Tapin (`MapPicker`), dokumen proposal opsional, dan unggah multi-foto dokumentasi (`PhotoDropzone` dengan kompresi otomatis).
+  - **Pasca-Kirim:** Penyimpanan tiket di PostgreSQL, survei Indeks Kepuasan Masyarakat (IKM) via `FeedbackAlertDialog`, dan kartu konfirmasi `SubmissionSuccessCard` langsung di halaman tanpa menampilkan nomor tiket publik.
 - **Formulir Aduan Masyarakat (`/form/complaint`):**
   - **Langkah 1:** Validasi identitas pelapor dengan unggah & kompresi bukti e-KTP/PDF.
   - **Langkah 2:** Laporan keluhan fasilitas umum dengan routing pengawasan Komisi DPRD, peta interaktif Leaflet (`MapPicker`), multi-foto bukti kejadian, dan dokumen lampiran opsional.
-  - **Pasca-Kirim:** Penerbitan tiket `ADU-2026-XXXX`, survei IKM, lalu tanda terima resmi di `/form/success/:ticketNumber`.
-- **Bukti Registrasi Tiket (`/form/success/:ticketNumber`):**
-  - Tanda terima publik dengan proyeksi data aman (NIK disamarkan di server, tanpa mengekspos kontak/dokumen KTP pribadi), status tindak lanjut awal, hasil survei IKM, salin nomor tiket, serta cetak/simpan PDF.
+  - **Pasca-Kirim:** Pencatatan aduan ke PostgreSQL, survei IKM via `FeedbackAlertDialog`, dan kartu konfirmasi `SubmissionSuccessCard` di halaman formulir.
+- **Halaman Konfirmasi (`/form/success/:ticketNumber`):**
+  - Menampilkan `SubmissionSuccessCard` dengan metadata konfirmasi minimal (`{ confirmation: { type, rating } }`) tanpa mengekspos nomor tiket, NIK termasking, kontak, atau tautan pelacakan publik.
 - **Dashboard Admin & Statistik (`/dashboard`):**
-  - Pusat kendali bento-grid untuk rekapitulasi KPI dan tren aduan warga.
-  - Tabel filter dan pencarian untuk usulan Pokir (`/dashboard/aspirations`) dan aduan publik (`/dashboard/complaints`) _(sementara masih menggunakan data mock `MOCK_ADMIN_TICKETS`)_, serta analitik CSAT/IKM langsung dari `ticket_feedbacks` (`/dashboard/satisfaction`).
-  - Modal inspeksi detail tiket, audit pergerakan status, unduh dokumen lampiran, dan riwayat survei multi-tahap.
+  - Pusat kendali bento-grid dengan agregasi KPI real-time, distribusi per kecamatan, dan metrik SLA langsung dari PostgreSQL.
+  - Tabel filter, pencarian, dan paginasi untuk usulan Pokir (`/dashboard/aspirations`) dan aduan publik (`/dashboard/complaints`) serta analitik CSAT/IKM (`/dashboard/satisfaction`).
+  - Halaman detail operasional (`/dashboard/aspirations/:ticketNumber` & `/dashboard/complaints/:ticketNumber`) dengan status transition, catatan resmi, preview/unduh lampiran aman, e-KTP blur toggle, riwayat audit, dan feedback IKM warga.
 - **Manajemen Pengguna Dewan & Moderator (`/dashboard/users/legislators` & `/dashboard/users/moderators`):**
-  - **Kelola Anggota Dewan:** Tabel 7 kolom terpisah (_Anggota Dewan_, _Tingkat_, _Partai_, _Dapil_, _Komisi_, _Status_, _Aksi_) lengkap dengan identitas visual resmi partai politik, badge Dapil (Tapin 1, 2, 3 & DPR RI Kalsel 1), filter komisi, dan status aktif/nonaktif.
-  - **Kelola Moderator:** Pemantauan akun moderator wilayah per kecamatan se-Kabupaten Tapin.
+  - **Kelola Anggota Dewan:** Tabel interaktif terfilter lengkap dengan identitas partai politik, badge Dapil (Tapin 1, 2, 3 & DPR RI Kalsel 1), filter komisi/tingkat, salin email instan, dan status aktif/nonaktif.
+  - **Kelola Moderator:** Pemantauan akun moderator wilayah per Dapil Kabupaten Tapin dengan penegakan penugasan `regionId` ketat.
   - **Tambah Pengguna Baru:** Dialog pendaftaran pengguna (`CreateUserDialog`) dengan pembuatan slug otomatis, validasi unik email, dan hashing kata sandi aman berbasis `DEFAULT_USER_PASSWORD`.
   - **Halaman Detail Pengguna (`/dashboard/users/*/:slug`):** Formulir edit profil, unggah foto avatar server-side dengan preview dan proteksi kebocoran memori (`URL.revokeObjectURL`), reset kata sandi instan, serta riwayat audit lengkap (_audit trail_) via tabel `audit_logs`.
-  - **Kontrol Paginasi Interaktif (`TablePagination`):** Navigasi halaman tabel responsif dengan tombol numerik, ellipsis, dan indikator rentang data aktif (e.g. _Menampilkan 1-10 dari 36 dewan_).
+  - **Kontrol Paginasi Interaktif (`TablePagination`):** Navigasi halaman tabel responsif dengan tombol numerik, ellipsis, dan indikator rentang data aktif (e.g. _Menampilkan 1-10 dari 31 dewan_).
 - **Otentikasi Administrator (`/auth/login`):**
   - Sesi login aman berbasis JSON Web Token (JWT) dengan cookie HTTP-only secure (`si_waday_token`).
   - Proteksi server middleware otomatis untuk seluruh rute `/dashboard/*`.

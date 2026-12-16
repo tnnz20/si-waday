@@ -1,10 +1,10 @@
 import 'dotenv/config';
-import { inArray } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { db } from '../app/db/index.server';
-import { tickets } from '../app/db/schema/schema';
+import { regions, tickets, userProfiles, users } from '../app/db/schema/schema';
 import {
   createTicket,
   generateTicketNumber,
@@ -13,13 +13,19 @@ import {
   handleSurveyAction,
   maskNik,
   submitTicketSatisfaction,
+  validatePublicDprdRepresentative,
 } from '../app/lib/ticket.server';
+import { aspirationStepSchema } from '../app/schema/form';
 
 const createdTicketIds: string[] = [];
+const createdUserIds: string[] = [];
 
 test.after(async () => {
   if (createdTicketIds.length > 0) {
     await db.delete(tickets).where(inArray(tickets.id, createdTicketIds));
+  }
+  if (createdUserIds.length > 0) {
+    await db.delete(users).where(inArray(users.id, createdUserIds));
   }
   await db.$client.end();
 });
@@ -105,4 +111,88 @@ test('handleSurveyAction returns 404 for unknown tickets and 400 for invalid pay
   invalidForm.append('ticketNumber', '');
   const badRequestRes = await handleSurveyAction(invalidForm);
   assert.equal(badRequestRes.status, 400);
+});
+
+test('aspirationStepSchema rejects non-UUID representativeId and accepts empty/valid UUID', () => {
+  const basePayload = {
+    dapilId: 'DAPIL-TAPIN-1',
+    representativeName: 'Anggota DPRD Test',
+    kamusUsulan: 'Perbaikan Jalan & Jembatan',
+    permasalahan: 'Deskripsi usulan aspirasi minimal dua puluh karakter.',
+    kecamatan: 'Tapin Utara',
+    kelurahan: 'Rangda Malingkung',
+    alamatLokasi: 'Jl. Ahmad Yani No. 1',
+    latitude: -2.9304,
+    longitude: 115.1485,
+  };
+
+  const validUuid = aspirationStepSchema.safeParse({
+    ...basePayload,
+    representativeId: '550e8400-e29b-41d4-a716-446655440000',
+  });
+  assert.equal(validUuid.success, true);
+
+  const blankRepId = aspirationStepSchema.safeParse({
+    ...basePayload,
+    representativeId: '   ',
+  });
+  assert.equal(blankRepId.success, true);
+  if (blankRepId.success) {
+    assert.equal(blankRepId.data.representativeId, '');
+  }
+
+  const invalidRepId = aspirationStepSchema.safeParse({
+    ...basePayload,
+    representativeId: 'not-a-uuid',
+  });
+  assert.equal(invalidRepId.success, false);
+});
+
+test('validatePublicDprdRepresentative rejects malformed UUIDs and mismatched Dapil', async () => {
+  assert.deepEqual(await validatePublicDprdRepresentative('', 'DAPIL-TAPIN-1'), { ok: true });
+
+  const malformed = await validatePublicDprdRepresentative('not-a-uuid', 'DAPIL-TAPIN-1');
+  assert.equal(malformed.ok, false);
+
+  const missing = await validatePublicDprdRepresentative(
+    '00000000-0000-4000-8000-000000000000',
+    'DAPIL-TAPIN-1'
+  );
+  assert.equal(missing.ok, false);
+
+  const [dapil2] = await db
+    .select({ id: regions.id })
+    .from(regions)
+    .where(eq(regions.code, 'DAPIL-TAPIN-2'))
+    .limit(1);
+  assert.ok(dapil2);
+
+  const uniqueSuffix = Date.now();
+  const [insertedUser] = await db
+    .insert(users)
+    .values({
+      email: `test-dprd-guard-${uniqueSuffix}@example.com`,
+      passwordHash: 'test-hash',
+      role: 'dprd',
+      isActive: true,
+    })
+    .returning({ id: users.id });
+  createdUserIds.push(insertedUser.id);
+
+  const [insertedProfile] = await db
+    .insert(userProfiles)
+    .values({
+      userId: insertedUser.id,
+      fullName: 'Dewan Uji Dapil 2',
+      slug: `dewan-uji-dapil-2-${uniqueSuffix}`,
+      gender: 'male',
+      regionId: dapil2.id,
+    })
+    .returning({ id: userProfiles.id });
+
+  const matched = await validatePublicDprdRepresentative(insertedProfile.id, 'DAPIL-TAPIN-2');
+  assert.deepEqual(matched, { ok: true });
+
+  const mismatched = await validatePublicDprdRepresentative(insertedProfile.id, 'DAPIL-TAPIN-1');
+  assert.equal(mismatched.ok, false);
 });

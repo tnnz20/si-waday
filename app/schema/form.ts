@@ -45,7 +45,15 @@ export const identityStepSchema = z
 export const aspirationStepSchema = z
   .object({
     dapilId: z.string().min(1, 'Silakan pilih daerah pemilihan (Dapil).'),
-    representativeId: z.string().optional().default(''),
+    representativeId: z
+      .string()
+      .trim()
+      .refine(
+        (val) => val === '' || z.uuid().safeParse(val).success,
+        'ID anggota dewan tidak valid.'
+      )
+      .optional()
+      .default(''),
     representativeName: z.string().optional().default(''),
     kamusUsulan: z
       .string({ message: 'Kamus usulan wajib dipilih.' })

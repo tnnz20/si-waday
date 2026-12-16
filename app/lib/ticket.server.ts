@@ -1,5 +1,6 @@
-import { type SQL, and, count, desc, eq, gte, isNotNull, ne, sql } from 'drizzle-orm';
+import { type SQL, and, count, desc, eq, gte, isNotNull, isNull, ne, sql } from 'drizzle-orm';
 import crypto from 'node:crypto';
+import { z } from 'zod';
 import {
   ADMIN_STATUS_META,
   type DashboardOverviewStats,
@@ -23,6 +24,7 @@ import {
   ticketFeedbacks,
   tickets,
   userProfiles,
+  users,
 } from '~/db/schema/schema';
 import { createAuditLog } from '~/lib/audit.server';
 import type { AuthUserPayload } from '~/lib/auth.server';
@@ -1019,6 +1021,68 @@ export async function handleTicketStatusUpdateAction(
     success: true,
     message: `Tiket ${ticketNumber} berhasil diperbarui ke status ${ADMIN_STATUS_META[nextStatus].label}.`,
   });
+}
+
+export type PublicDprdValidationResult =
+  { ok: true } | { ok: false; error: string; fieldErrors: { dapil: string[] } };
+
+/**
+ * Verify an optional public aspiration representative exists as an active DPRD Kab. Tapin
+ * legislator whose assigned Dapil matches the submitted `dapilId`.
+ */
+export async function validatePublicDprdRepresentative(
+  representativeId: string,
+  dapilId: string
+): Promise<PublicDprdValidationResult> {
+  if (!representativeId) {
+    return { ok: true };
+  }
+
+  if (!z.uuid().safeParse(representativeId).success) {
+    return {
+      ok: false,
+      error: 'ID anggota DPRD Kabupaten Tapin tidak valid.',
+      fieldErrors: { dapil: ['Pilih anggota DPRD Kabupaten Tapin yang valid.'] },
+    };
+  }
+
+  const [validRep] = await db
+    .select({
+      id: userProfiles.id,
+      dapilCode: regions.code,
+    })
+    .from(userProfiles)
+    .innerJoin(users, eq(users.id, userProfiles.userId))
+    .leftJoin(regions, eq(regions.id, userProfiles.regionId))
+    .where(
+      and(
+        eq(userProfiles.id, representativeId),
+        eq(users.role, 'dprd'),
+        eq(users.isActive, true),
+        isNull(users.deletedAt),
+        isNull(userProfiles.deletedAt)
+      )
+    )
+    .limit(1);
+
+  if (!validRep) {
+    return {
+      ok: false,
+      error: 'Anggota DPRD Kabupaten Tapin tujuan tidak ditemukan atau tidak aktif.',
+      fieldErrors: { dapil: ['Pilih anggota DPRD Kabupaten Tapin yang valid.'] },
+    };
+  }
+
+  const repDapilCode = validRep.dapilCode ?? 'DAPIL-TAPIN-1';
+  if (repDapilCode !== dapilId) {
+    return {
+      ok: false,
+      error: 'Anggota DPRD Kabupaten Tapin tidak sesuai dengan Dapil yang dipilih.',
+      fieldErrors: { dapil: ['Anggota DPRD tidak sesuai dengan Dapil yang dipilih.'] },
+    };
+  }
+
+  return { ok: true };
 }
 
 /**

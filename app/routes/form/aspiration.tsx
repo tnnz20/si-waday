@@ -1,13 +1,17 @@
 import { useEffect, useState } from 'react';
 
-import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
+import { and, asc, eq, isNull } from 'drizzle-orm';
 import { Link, useFetcher } from 'react-router';
 import { toast } from 'sonner';
 import { db } from '~/db/index.server';
 import { regions, userProfiles, users } from '~/db/schema/schema';
 import { useRevokeBlobUrlsOnUnmount, useTicketSurvey } from '~/hooks/use-ticket-survey';
 import { buildTicketSubmissionFormData, revokeBlobUrls } from '~/lib/ticket-form';
-import { createTicket, handleSurveyAction } from '~/lib/ticket.server';
+import {
+  createTicket,
+  handleSurveyAction,
+  validatePublicDprdRepresentative,
+} from '~/lib/ticket.server';
 import { extractTicketAttachments } from '~/lib/upload.server';
 import { INITIAL_IDENTITY_DATA, aspirationStepSchema, identityStepSchema } from '~/schema/form';
 
@@ -20,18 +24,18 @@ import { SubmissionSuccessCard } from '@/components/aspiration/submission-succes
 import type { IdentityFormData, UsulanFormData } from '@/types/aspiration';
 
 import { APP_NAME } from '@/constants/index';
-import { ALL_DAPIL_LIST, DAPIL_DISTRICTS_MAP, TAPIN_CENTER } from '@/constants/tapin';
+import { DAPIL_DISTRICTS_MAP, DAPIL_TAPIN_LIST, TAPIN_CENTER } from '@/constants/tapin';
 
 import { ArrowLeft, Megaphone } from 'lucide-react';
 
 import type { Route } from './+types/aspiration';
 
 export const meta: Route.MetaFunction = () => [
-  { title: `Formulir Usulan Aspirasi Dapil DPRD & DPR RI - ${APP_NAME}` },
+  { title: `Formulir Usulan Aspirasi Dapil DPRD Tapin - ${APP_NAME}` },
   {
     name: 'description',
     content:
-      'Layanan resmi penyampaian Aspirasi Pokir DPRD Kabupaten Tapin dan DPR RI Dapil Kalimantan Selatan I dengan verifikasi identitas e-KTP.',
+      'Layanan resmi penyampaian Aspirasi Pokir DPRD Kabupaten Tapin dengan verifikasi identitas e-KTP.',
   },
 ];
 
@@ -43,14 +47,13 @@ export async function loader() {
       description: regions.description,
     })
     .from(regions)
-    .where(inArray(regions.type, ['dapil_dprd', 'dapil_dpr']))
+    .where(eq(regions.type, 'dapil_dprd'))
     .orderBy(asc(regions.code));
 
   const reps = await db
     .select({
       id: userProfiles.id,
       name: userProfiles.fullName,
-      role: users.role,
       party: userProfiles.party,
       commission: userProfiles.commission,
       photoUrl: userProfiles.avatarUrl,
@@ -62,7 +65,7 @@ export async function loader() {
     .leftJoin(regions, eq(regions.id, userProfiles.regionId))
     .where(
       and(
-        inArray(users.role, ['dprd', 'dpr']),
+        eq(users.role, 'dprd'),
         eq(users.isActive, true),
         isNull(users.deletedAt),
         isNull(userProfiles.deletedAt)
@@ -70,11 +73,11 @@ export async function loader() {
     )
     .orderBy(asc(userProfiles.fullName));
 
-  const canonicalOrder = new Map<string, number>(ALL_DAPIL_LIST.map((d, idx) => [d.id, idx]));
+  const canonicalOrder = new Map<string, number>(DAPIL_TAPIN_LIST.map((d, idx) => [d.id, idx]));
 
   const dapils = dapilRows
     .map((d) => {
-      const canonical = ALL_DAPIL_LIST.find((item) => item.id === d.id);
+      const canonical = DAPIL_TAPIN_LIST.find((item) => item.id === d.id);
       const districts = DAPIL_DISTRICTS_MAP[d.id] || canonical?.districts || [];
       return {
         id: d.id,
@@ -94,15 +97,14 @@ export async function loader() {
     );
 
   const representatives = reps.map((r) => {
-    const role: 'dprd' | 'dpr' = r.role === 'dpr' ? 'dpr' : 'dprd';
-    const dapilId = r.dapilId || (role === 'dpr' ? 'DAPIL-KALSEL-1' : 'DAPIL-TAPIN-1');
+    const dapilId = r.dapilId || 'DAPIL-TAPIN-1';
     return {
       id: r.id,
       name: r.name,
-      role,
+      role: 'dprd' as const,
       party: r.party || '',
       dapilId,
-      dapilName: r.dapilName || (role === 'dpr' ? 'Dapil Kalimantan Selatan I' : 'Dapil Tapin 1'),
+      dapilName: r.dapilName || 'Dapil Tapin 1',
       districts: DAPIL_DISTRICTS_MAP[dapilId] || [],
       commission: r.commission || '',
       photoUrl: r.photoUrl || '',
@@ -152,7 +154,34 @@ export async function action({ request }: Route.ActionArgs) {
     );
   }
 
+  const allowedDapilIds = new Set(DAPIL_TAPIN_LIST.map((d) => d.id));
+  if (!allowedDapilIds.has(usulanParsed.data.dapilId)) {
+    return Response.json(
+      {
+        success: false,
+        error: 'Daerah pemilihan (Dapil) tidak tersedia pada formulir aspirasi publik.',
+        fieldErrors: { dapil: ['Pilih Dapil DPRD Kabupaten Tapin yang valid.'] },
+      },
+      { status: 400 }
+    );
+  }
+
   try {
+    const repValidation = await validatePublicDprdRepresentative(
+      usulanParsed.data.representativeId,
+      usulanParsed.data.dapilId
+    );
+    if (!repValidation.ok) {
+      return Response.json(
+        {
+          success: false,
+          error: repValidation.error,
+          fieldErrors: repValidation.fieldErrors,
+        },
+        { status: 400 }
+      );
+    }
+
     const rawUsulan = usulanData as UsulanFormData;
     const rawIdentity = identityData as IdentityFormData;
 
@@ -234,7 +263,7 @@ export default function FormAspirationPage({ loaderData }: Route.ComponentProps)
   // Step 1: Data Diri & Tanda Pengenal (KTP)
   const [identityData, setIdentityData] = useState<IdentityFormData>(INITIAL_IDENTITY_DATA);
 
-  // Step 2: Form Usulan Aspirasi Dapil DPRD (dynamically initialized from loaderData)
+  // Step 2: Form Usulan Aspirasi Dapil DPRD (only Dapil 1-3 Kab. Tapin)
   const initialRep = loaderData.representatives[0];
   const initialDapil =
     loaderData.dapils.find((d) => d.id === initialRep?.dapilId) || loaderData.dapils[0];
@@ -291,7 +320,7 @@ export default function FormAspirationPage({ loaderData }: Route.ComponentProps)
     setCurrentStep(2);
     window.scrollTo({ top: 100, behavior: 'smooth' });
     toast.info('Data diri & identitas terverifikasi.', {
-      description: 'Silakan isi rincian usulan untuk perwakilan DPRD Tapin atau DPR RI.',
+      description: 'Silakan isi rincian usulan untuk perwakilan DPRD Kabupaten Tapin.',
     });
   };
 
@@ -381,7 +410,7 @@ export default function FormAspirationPage({ loaderData }: Route.ComponentProps)
               reporterName={identityData.fullName}
               canGoToStepTwo={Boolean(identityData.fullName && identityData.nik)}
               stepTwoTitle="Form Usulan Aspirasi Dapil"
-              stepTwoSubtitle="Tujuan Dapil DPRD Tapin & DPR RI"
+              stepTwoSubtitle="Tujuan Dapil DPRD Kab. Tapin"
             />
 
             {/* Dynamic Step View */}

@@ -31,8 +31,8 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import type { UsulanFormData } from '@/types/aspiration';
 
 import {
-  ALL_DAPIL_LIST,
   type AnggotaDprdTapin,
+  DAPIL_TAPIN_LIST,
   type DapilTapin,
   KAMUS_USULAN_LIST,
   KECAMATAN_TAPIN_LIST,
@@ -51,21 +51,11 @@ import {
   ZoomIn,
 } from 'lucide-react';
 
-function isDprRepresentative(rep: { role?: 'dprd' | 'dpr'; dapilId: string }): boolean {
-  return rep.role === 'dpr' || rep.dapilId === 'DAPIL-KALSEL-1';
-}
-
 function formatCompactDapilLabel(dapilName: string): string {
-  if (dapilName.toLowerCase().includes('kalimantan selatan')) {
-    return 'DPR RI Kalsel I';
-  }
   return dapilName.replace('Dapil Tapin ', 'Dapil ');
 }
 
-function formatRepDistrictsSummary(rep: { dapilId: string; districts: string[] }): string {
-  if (rep.dapilId === 'DAPIL-KALSEL-1' || rep.districts.length >= KECAMATAN_TAPIN_LIST.length) {
-    return 'Seluruh Kabupaten Tapin (12 Kecamatan)';
-  }
+function formatRepDistrictsSummary(rep: { districts: string[] }): string {
   return rep.districts.join(', ');
 }
 
@@ -86,7 +76,7 @@ export function ProposalStep({
   onSubmit,
   isSubmitting,
   representatives = [],
-  dapils = ALL_DAPIL_LIST,
+  dapils = DAPIL_TAPIN_LIST,
 }: ProposalStepProps) {
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -198,8 +188,8 @@ export function ProposalStep({
                       </p>
                     </div>
                     <p className="mt-1.5 text-xs leading-relaxed text-slate-300 sm:text-sm">
-                      Pilih Daerah Pemilihan (Dapil) dan nama perwakilan DPRD Kab. Tapin atau DPR RI
-                      Dapil Kalimantan Selatan I untuk wilayah usulan Anda.
+                      Pilih Daerah Pemilihan (Dapil) dan nama perwakilan DPRD Kabupaten Tapin untuk
+                      wilayah usulan Anda.
                     </p>
                   </TooltipContent>
                 </Tooltip>
@@ -231,7 +221,7 @@ export function ProposalStep({
                         )}
                         <div className="from-darknavy-900/90 via-darknavy-900/50 absolute inset-x-0 bottom-0 bg-linear-to-t to-transparent py-1 text-center">
                           <span className="text-2xs font-extrabold tracking-wider text-emerald-300 uppercase">
-                            {isDprRepresentative(selectedRepresentative) ? 'DPR RI' : 'DPRD Tapin'}
+                            DPRD Tapin
                           </span>
                         </div>
                         <div className="bg-darknavy-900/40 absolute inset-0 flex items-center justify-center opacity-0 transition-opacity group-hover:opacity-100">
@@ -293,7 +283,7 @@ export function ProposalStep({
                           Belum ada anggota dewan / Dapil yang dipilih
                         </p>
                         <p className="text-2xs text-slate-500 sm:text-xs">
-                          Pilih perwakilan DPRD Kab. Tapin atau DPR RI Dapil Kalimantan Selatan I
+                          Pilih perwakilan DPRD Kabupaten Tapin sesuai Daerah Pemilihan Anda
                         </p>
                       </div>
                     </div>
@@ -468,9 +458,9 @@ export function ProposalStep({
                 ) : null}
               </div>
 
-              {errors.dapil ? (
+              {errors.dapil || errors.representativeId ? (
                 <p id="dapil-error" className="text-2xs font-semibold text-rose-500">
-                  {errors.dapil}
+                  {errors.dapil || errors.representativeId}
                 </p>
               ) : null}
             </div>
@@ -813,9 +803,7 @@ export function ProposalStep({
           <DialogContent className="border-warm-200 rounded-3xl bg-white p-6 shadow-2xl sm:max-w-md">
             <DialogHeader className="pb-1 text-center sm:text-center">
               <DialogTitle className="text-darknavy-900 text-lg font-black">
-                {isDprRepresentative(previewRep)
-                  ? 'Profil Anggota DPR RI'
-                  : 'Profil Anggota DPRD Kab. Tapin'}
+                Profil Anggota DPRD Kab. Tapin
               </DialogTitle>
               <DialogDescription className="text-xs text-slate-500">
                 Foto resmi dan identitas perwakilan daerah pemilihan Anda
@@ -838,9 +826,7 @@ export function ProposalStep({
                 )}
                 <div className="from-darknavy-900/90 via-darknavy-900/40 absolute inset-x-0 bottom-0 bg-linear-to-t py-2 text-center">
                   <span className="text-xs font-black tracking-wider text-emerald-300 uppercase">
-                    {isDprRepresentative(previewRep)
-                      ? 'DPR RI • DAPIL KALSEL I'
-                      : 'DPRD KABUPATEN TAPIN'}
+                    DPRD KABUPATEN TAPIN
                   </span>
                 </div>
               </div>
