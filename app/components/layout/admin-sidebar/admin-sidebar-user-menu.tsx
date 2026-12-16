@@ -134,7 +134,7 @@ export function AdminSidebarUserMenu({
 
           <div className="border-warm-200/80 my-1 border-t" />
 
-          {/* Menu Option 3: Log out */}
+          {/* Menu Option: Log out */}
           <button
             type="button"
             onClick={() => {

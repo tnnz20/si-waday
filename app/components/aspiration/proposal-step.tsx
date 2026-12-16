@@ -86,17 +86,12 @@ export function ProposalStep({
   const [repSearchQuery, setRepSearchQuery] = useState('');
   const [previewRep, setPreviewRep] = useState<AnggotaDprdTapin | null>(null);
 
-  const visibleDapils = dapils.filter((d) => d.id !== 'DAPIL-KALSEL-1');
-  const visibleRepresentatives = representatives.filter(
-    (rep) => rep.role !== 'dpr' && rep.dapilId !== 'DAPIL-KALSEL-1'
-  );
-
   // Available subdistricts based on selected Dapil, or all subdistricts
-  const activeDapil = visibleDapils.find((d) => d.id === data.dapilId);
+  const activeDapil = dapils.find((d) => d.id === data.dapilId);
   const availableDistricts = activeDapil ? activeDapil.districts : KECAMATAN_TAPIN_LIST;
 
   // Filtered representatives
-  const filteredRepresentatives = visibleRepresentatives.filter((rep) => {
+  const filteredRepresentatives = representatives.filter((rep) => {
     const matchesDapil = repFilterDapil === 'all' || rep.dapilId === repFilterDapil;
     const matchesSearch =
       rep.name.toLowerCase().includes(repSearchQuery.toLowerCase()) ||
@@ -109,9 +104,7 @@ export function ProposalStep({
     return matchesDapil && matchesSearch;
   });
 
-  const selectedRepresentative = visibleRepresentatives.find(
-    (rep) => rep.id === data.representativeId
-  );
+  const selectedRepresentative = representatives.find((rep) => rep.id === data.representativeId);
 
   const handleSelectRepresentative = (rep: AnggotaDprdTapin) => {
     // Keep selected kecamatan only if it belongs to the chosen representative's Dapil
@@ -327,10 +320,10 @@ export function ProposalStep({
                               : 'hover:text-darknavy-900 text-slate-600'
                           }`}
                         >
-                          Semua ({visibleRepresentatives.length})
+                          Semua ({representatives.length})
                         </button>
-                        {visibleDapils.map((dapil) => {
-                          const count = visibleRepresentatives.filter(
+                        {dapils.map((dapil) => {
+                          const count = representatives.filter(
                             (r) => r.dapilId === dapil.id
                           ).length;
                           const isSelected = repFilterDapil === dapil.id;
