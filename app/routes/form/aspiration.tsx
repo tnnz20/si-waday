@@ -7,7 +7,11 @@ import { db } from '~/db/index.server';
 import { regions, userProfiles, users } from '~/db/schema/schema';
 import { useRevokeBlobUrlsOnUnmount, useTicketSurvey } from '~/hooks/use-ticket-survey';
 import { buildTicketSubmissionFormData, revokeBlobUrls } from '~/lib/ticket-form';
-import { createTicket, handleSurveyAction } from '~/lib/ticket.server';
+import {
+  createTicket,
+  handleSurveyAction,
+  validatePublicDprdRepresentative,
+} from '~/lib/ticket.server';
 import { extractTicketAttachments } from '~/lib/upload.server';
 import { INITIAL_IDENTITY_DATA, aspirationStepSchema, identityStepSchema } from '~/schema/form';
 
@@ -163,32 +167,19 @@ export async function action({ request }: Route.ActionArgs) {
   }
 
   try {
-    if (usulanParsed.data.representativeId) {
-      const [validRep] = await db
-        .select({ id: userProfiles.id })
-        .from(userProfiles)
-        .innerJoin(users, eq(users.id, userProfiles.userId))
-        .where(
-          and(
-            eq(userProfiles.id, usulanParsed.data.representativeId),
-            eq(users.role, 'dprd'),
-            eq(users.isActive, true),
-            isNull(users.deletedAt),
-            isNull(userProfiles.deletedAt)
-          )
-        )
-        .limit(1);
-
-      if (!validRep) {
-        return Response.json(
-          {
-            success: false,
-            error: 'Anggota DPRD Kabupaten Tapin tujuan tidak ditemukan atau tidak aktif.',
-            fieldErrors: { dapil: ['Pilih anggota DPRD Kabupaten Tapin yang valid.'] },
-          },
-          { status: 400 }
-        );
-      }
+    const repValidation = await validatePublicDprdRepresentative(
+      usulanParsed.data.representativeId,
+      usulanParsed.data.dapilId
+    );
+    if (!repValidation.ok) {
+      return Response.json(
+        {
+          success: false,
+          error: repValidation.error,
+          fieldErrors: repValidation.fieldErrors,
+        },
+        { status: 400 }
+      );
     }
 
     const rawUsulan = usulanData as UsulanFormData;

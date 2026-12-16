@@ -458,9 +458,9 @@ export function ProposalStep({
                 ) : null}
               </div>
 
-              {errors.dapil ? (
+              {errors.dapil || errors.representativeId ? (
                 <p id="dapil-error" className="text-2xs font-semibold text-rose-500">
-                  {errors.dapil}
+                  {errors.dapil || errors.representativeId}
                 </p>
               ) : null}
             </div>
