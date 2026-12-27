@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 
 import { Link } from 'react-router';
 
+import { BrandLogo } from '@/components/shared/brand-logo';
+
 import { NAV_LINKS } from '@/constants/navigation';
 
 import { ArrowRight, ChevronDown, Landmark, Megaphone, Menu, X } from 'lucide-react';
@@ -50,9 +52,10 @@ export function Navbar() {
         <div className="flex h-20 items-center justify-between">
           {/* Brand Logo */}
           <Link to="/" className="group flex items-center gap-3">
-            <div className="bg-accent-500 shadow-accent-500/20 flex h-10 w-10 items-center justify-center rounded-2xl text-white shadow-md transition-transform group-hover:scale-105">
-              <Megaphone className="h-5 w-5" aria-hidden="true" />
-            </div>
+            <BrandLogo
+              size="lg"
+              className="drop-shadow-xs transition-transform group-hover:scale-105"
+            />
             <div>
               <span className="text-darknavy-900 flex items-center gap-1.5 text-xl font-extrabold tracking-tight">
                 <span>Si</span>

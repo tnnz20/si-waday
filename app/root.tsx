@@ -8,17 +8,35 @@ import {
   useNavigation,
 } from 'react-router';
 
+import { buildSeoMeta } from '@/lib/seo';
+
 import { requestLogger } from '@/middleware/logger.server';
+
+import { APP_DESCRIPTION, APP_NAME } from '@/constants/index';
 
 import type { Route } from './+types/root';
 import './app.css';
 
 export const middleware = [requestLogger];
 
+export function loader({ request }: Route.LoaderArgs) {
+  return { origin: new URL(request.url).origin };
+}
+
+export const meta: Route.MetaFunction = ({ loaderData }) =>
+  buildSeoMeta({
+    title: `${APP_NAME} - ${APP_DESCRIPTION}`,
+    description:
+      'Portal resmi aspirasi pokok-pokok pikiran (Pokir) DPRD dan pengaduan masyarakat Kabupaten Tapin.',
+    path: '/',
+    origin: loaderData?.origin,
+  });
+
 export const links: Route.LinksFunction = () => [
   { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
-  { rel: 'alternate icon', type: 'image/x-icon', href: '/favicon.ico' },
-  { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+  { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico', sizes: 'any' },
+  { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
+  { rel: 'manifest', href: '/site.webmanifest' },
   { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
   {
     rel: 'preconnect',
@@ -33,10 +51,11 @@ export const links: Route.LinksFunction = () => [
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="id">
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#0A9946" />
         <Meta />
         <Links />
       </head>

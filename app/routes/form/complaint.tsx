@@ -8,6 +8,8 @@ import { createTicket, handleSurveyAction } from '~/lib/ticket.server';
 import { extractTicketAttachments } from '~/lib/upload.server';
 import { INITIAL_IDENTITY_DATA, complaintStepSchema, identityStepSchema } from '~/schema/form';
 
+import { buildSeoMeta, resolveSiteOrigin } from '@/lib/seo';
+
 import { FeedbackAlertDialog } from '@/components/aspiration/feedback-alert-dialog';
 import { FormStepper } from '@/components/aspiration/form-stepper';
 import { IdentityStep } from '@/components/aspiration/identity-step';
@@ -23,14 +25,14 @@ import { ArrowLeft, Landmark } from 'lucide-react';
 
 import type { Route } from './+types/complaint';
 
-export const meta: Route.MetaFunction = () => [
-  { title: `Formulir Aduan Masyarakat - ${APP_NAME}` },
-  {
-    name: 'description',
-    content:
+export const meta: Route.MetaFunction = ({ matches }) =>
+  buildSeoMeta({
+    title: `Formulir Aduan Masyarakat - ${APP_NAME}`,
+    description:
       'Layanan resmi pengaduan masyarakat untuk pengawasan Komisi DPRD dan Pemerintah Kabupaten Tapin.',
-  },
-];
+    path: '/form/complaint',
+    origin: resolveSiteOrigin(matches),
+  });
 
 export async function action({ request }: Route.ActionArgs) {
   const formData = await request.formData();

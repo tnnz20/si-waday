@@ -4,15 +4,18 @@ import { authenticateUser, signAccessToken, signRefreshToken } from '~/lib/auth.
 import { createAuthCookies, getAuthUser } from '~/lib/session.server';
 import { loginSchema } from '~/schema/auth';
 
+import { buildSeoMeta, resolveSiteOrigin } from '@/lib/seo';
+
 import type { Route } from './+types/login';
 
-export const meta: Route.MetaFunction = () => [
-  { title: 'Masuk • SI-WADAY Kabupaten Tapin' },
-  {
-    name: 'description',
-    content: 'Pusat Kendali Terpadu Aduan Pelayanan Publik dan Pokok Pikiran DPRD Kabupaten Tapin.',
-  },
-];
+export const meta: Route.MetaFunction = ({ matches }) =>
+  buildSeoMeta({
+    title: 'Masuk • SI-WADAY Kabupaten Tapin',
+    description:
+      'Pusat Kendali Terpadu Aduan Pelayanan Publik dan Pokok Pikiran DPRD Kabupaten Tapin.',
+    path: '/auth/login',
+    origin: resolveSiteOrigin(matches),
+  });
 
 export async function loader({ request }: Route.LoaderArgs) {
   const authResult = await getAuthUser(request);

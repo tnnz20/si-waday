@@ -1,6 +1,8 @@
 import { Link } from 'react-router';
 import { getPublicTicketWithFeedback } from '~/lib/ticket.server';
 
+import { buildSeoMeta, resolveSiteOrigin } from '@/lib/seo';
+
 import { SubmissionSuccessCard } from '@/components/aspiration/submission-success-card';
 import { Button } from '@/components/ui/button';
 
@@ -10,16 +12,14 @@ import { FileCheck2, Home, PlusCircle } from 'lucide-react';
 
 import type { Route } from './+types/success';
 
-export const meta: Route.MetaFunction = () => {
-  return [
-    { title: `Konfirmasi Penyampaian • ${APP_NAME}` },
-    {
-      name: 'description',
-      content:
-        'Konfirmasi resmi penyampaian aspirasi dan aduan warga Kabupaten Tapin melalui SI-WADAY.',
-    },
-  ];
-};
+export const meta: Route.MetaFunction = ({ matches }) =>
+  buildSeoMeta({
+    title: `Konfirmasi Penyampaian • ${APP_NAME}`,
+    description:
+      'Konfirmasi resmi penyampaian aspirasi dan aduan warga Kabupaten Tapin melalui SI-WADAY.',
+    path: '/form/success',
+    origin: resolveSiteOrigin(matches),
+  });
 
 export async function loader({ params }: Route.LoaderArgs) {
   const ticketNumber = params.ticketNumber;

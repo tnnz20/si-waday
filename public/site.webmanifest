@@ -1,0 +1,21 @@
+{
+  "name": "Si Waday — Wadah Aspirasi & Aduan Warga",
+  "short_name": "Si Waday",
+  "description": "Portal resmi aspirasi Pokir DPRD & pengaduan masyarakat Kabupaten Tapin.",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#0A9946",
+  "background_color": "#FAF5F0",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

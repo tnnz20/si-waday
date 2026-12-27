@@ -15,6 +15,8 @@ import {
 import { extractTicketAttachments } from '~/lib/upload.server';
 import { INITIAL_IDENTITY_DATA, aspirationStepSchema, identityStepSchema } from '~/schema/form';
 
+import { buildSeoMeta, resolveSiteOrigin } from '@/lib/seo';
+
 import { FeedbackAlertDialog } from '@/components/aspiration/feedback-alert-dialog';
 import { FormStepper } from '@/components/aspiration/form-stepper';
 import { IdentityStep } from '@/components/aspiration/identity-step';
@@ -30,14 +32,14 @@ import { ArrowLeft, Megaphone } from 'lucide-react';
 
 import type { Route } from './+types/aspiration';
 
-export const meta: Route.MetaFunction = () => [
-  { title: `Formulir Usulan Aspirasi Dapil DPRD Tapin - ${APP_NAME}` },
-  {
-    name: 'description',
-    content:
+export const meta: Route.MetaFunction = ({ matches }) =>
+  buildSeoMeta({
+    title: `Formulir Usulan Aspirasi Dapil DPRD Tapin - ${APP_NAME}`,
+    description:
       'Layanan resmi penyampaian Aspirasi Pokir DPRD Kabupaten Tapin dengan verifikasi identitas e-KTP.',
-  },
-];
+    path: '/form/aspiration',
+    origin: resolveSiteOrigin(matches),
+  });
 
 export async function loader() {
   const dapilRows = await db

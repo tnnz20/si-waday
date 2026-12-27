@@ -1,8 +1,9 @@
 import { Link, Outlet } from 'react-router';
 
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { Toaster } from '@/components/ui/sonner';
 
-import { ArrowLeft, Megaphone } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 
 export default function AuthLayout() {
   return (
@@ -19,9 +20,7 @@ export default function AuthLayout() {
 
         {/* Brand Logo matching homepage */}
         <Link to="/" className="group flex items-center gap-3">
-          <div className="bg-accent-500 shadow-accent-500/20 flex h-10 w-10 items-center justify-center rounded-2xl text-white shadow-md transition-transform group-hover:scale-105">
-            <Megaphone className="h-5 w-5" aria-hidden="true" />
-          </div>
+          <BrandLogo size="lg" className="transition-transform group-hover:scale-105" />
           <div>
             <span className="text-darknavy-900 flex items-center gap-1.5 text-xl font-extrabold tracking-tight">
               <span>Si</span>

@@ -1,8 +1,9 @@
 import { Link, Outlet } from 'react-router';
 
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { Toaster } from '@/components/ui/sonner';
 
-import { Megaphone, ShieldCheck } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 
 export default function FormLayout() {
   return (
@@ -12,9 +13,7 @@ export default function FormLayout() {
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
           {/* Brand Logo */}
           <Link to="/" className="group flex items-center gap-2.5">
-            <div className="bg-accent-500 shadow-accent-500/20 flex h-9 w-9 items-center justify-center rounded-xl text-white shadow-xs transition-transform group-hover:scale-105">
-              <Megaphone className="h-5 w-5" aria-hidden="true" />
-            </div>
+            <BrandLogo size="md" className="transition-transform group-hover:scale-105" />
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-darknavy-900 text-sm font-extrabold tracking-tight">

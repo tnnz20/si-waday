@@ -1,16 +1,97 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
   <defs>
-    <linearGradient id="coral-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FF7557" />
-      <stop offset="100%" stop-color="#F05432" />
+    <clipPath id="fav-squircle-clip">
+      <rect x="6" y="6" width="500" height="500" rx="126" />
+    </clipPath>
+
+    <clipPath id="fav-bowl-clip">
+      <path d="M 86 270 C 86 364 158 430 256 430 C 354 430 426 364 426 270 C 384 300 326 318 256 318 C 186 318 128 300 86 270 Z" />
+    </clipPath>
+
+    <linearGradient id="fav-bg-base" x1="20" y1="12" x2="480" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A8EE2D" />
+      <stop offset="28%" stop-color="#48C934" />
+      <stop offset="68%" stop-color="#0A9645" />
+      <stop offset="100%" stop-color="#027236" />
+    </linearGradient>
+
+    <radialGradient id="fav-lime-glow" cx="14%" cy="10%" r="62%">
+      <stop offset="0%" stop-color="#D7FA62" stop-opacity="0.7" />
+      <stop offset="48%" stop-color="#8FE333" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#2FB53B" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="fav-wave-mid" x1="120" y1="140" x2="440" y2="460" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#19B14F" />
+      <stop offset="100%" stop-color="#027538" />
+    </linearGradient>
+
+    <linearGradient id="fav-cream" x1="180" y1="140" x2="320" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFEF8" />
+      <stop offset="100%" stop-color="#E4DDC6" />
+    </linearGradient>
+
+    <linearGradient id="fav-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFE855" />
+      <stop offset="55%" stop-color="#FBBF18" />
+      <stop offset="100%" stop-color="#E58D04" />
+    </linearGradient>
+
+    <linearGradient id="fav-stripe" x1="90" y1="290" x2="410" y2="385" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#149D4A" />
+      <stop offset="100%" stop-color="#067A39" />
     </linearGradient>
   </defs>
-  <!-- Background Squircle matching rounded-2xl brand badge -->
-  <rect width="64" height="64" rx="18" fill="url(#coral-gradient)" />
-  <!-- Lucide Megaphone Icon exactly matching navbar and hero brand icon -->
-  <g transform="translate(15.2, 15.2) scale(1.4)" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
-    <path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" />
-    <path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14" />
-    <path d="M8 6v8" />
+
+  <g clip-path="url(#fav-squircle-clip)">
+    <rect x="6" y="6" width="500" height="500" fill="url(#fav-bg-base)" />
+    <rect x="6" y="6" width="500" height="500" fill="url(#fav-lime-glow)" />
+    <path d="M 6 268 C 110 142 252 78 386 106 C 456 120 494 168 506 218 V 506 H 6 Z" fill="url(#fav-wave-mid)" fill-opacity="0.86" />
+    <path d="M 270 506 C 344 452 422 400 506 362 V 414 C 436 442 370 474 320 506 Z" fill="url(#fav-gold)" />
+    <path d="M 192 506 C 282 458 392 426 506 408 V 506 Z" fill="#046E36" />
+
+    <!-- Slightly bolder pavilion silhouette for 16px-32px legibility -->
+    <g fill="#046632">
+      <path d="M 166 64 L 176 102 H 156 Z" />
+      <path d="M 96 154 C 126 142 150 120 166 94 C 182 120 206 142 236 154 Z" />
+      <path d="M 68 199 C 98 178 134 164 166 164 C 198 164 234 178 264 199 Z" />
+      <path d="M 88 202 H 236 V 262 C 188 256 132 260 88 272 Z" />
+    </g>
+
+    <!-- Citizens -->
+    <g fill="url(#fav-cream)">
+      <circle cx="158" cy="242" r="20" />
+      <path d="M 122 308 C 124 282 140 267 158 267 C 178 267 195 282 197 316 Z" />
+      <circle cx="372" cy="242" r="20" />
+      <path d="M 332 316 C 334 282 352 267 372 267 C 390 267 406 282 408 308 Z" />
+      <circle cx="268" cy="276" r="22" />
+      <path d="M 218 330 C 222 304 242 299 268 299 C 294 299 314 304 318 330 Z" />
+    </g>
+
+    <!-- Rounded bowl lip shoulders -->
+    <path d="M 86 272 C 86 252 101 240 122 240 C 126 240 127 246 122 249 C 109 255 103 263 103 276 C 103 280 86 280 86 272 Z" fill="url(#fav-cream)" />
+    <path d="M 426 272 C 426 252 411 240 390 240 C 386 240 385 246 390 249 C 403 255 409 263 409 276 C 409 280 426 280 426 272 Z" fill="url(#fav-cream)" />
+
+    <!-- Bowl -->
+    <path d="M 86 270 C 86 364 158 430 256 430 C 354 430 426 364 426 270 C 384 300 326 318 256 318 C 186 318 128 300 86 270 Z" fill="url(#fav-cream)" />
+    <g clip-path="url(#fav-bowl-clip)">
+      <path d="M 96 310 C 166 334 252 342 338 326 L 308 352 C 234 366 158 356 100 330 Z" fill="url(#fav-stripe)" />
+      <path d="M 102 346 C 170 374 246 378 322 362 L 428 300 V 426 H 100 Z" fill="url(#fav-stripe)" />
+      <path d="M 86 270 C 86 364 158 430 256 430 C 354 430 426 364 426 270 C 384 300 326 318 256 318 C 186 318 128 300 86 270 Z" fill="none" stroke="url(#fav-cream)" stroke-width="26" />
+      <path d="M 176 428 C 238 368 328 312 428 270 V 326 C 342 356 274 394 228 432 Z" fill="url(#fav-gold)" />
+      <path d="M 94 366 C 128 408 186 426 256 426 C 326 426 384 408 418 366" fill="none" stroke="#F0EBDA" stroke-width="14" stroke-linecap="round" />
+    </g>
+
+    <!-- Speech Bubble -->
+    <path d="M 218 144 H 316 C 338 144 356 162 356 184 V 214 C 356 236 338 254 316 254 H 256 L 214 282 C 209 285 204 281 206 276 L 217 253 C 198 251 182 234 182 214 V 184 C 182 162 200 144 218 144 Z" fill="url(#fav-cream)" />
+    <circle cx="226" cy="200" r="16" fill="#0B8F43" />
+    <circle cx="269" cy="200" r="16" fill="#0B8F43" />
+    <circle cx="312" cy="200" r="16" fill="#0B8F43" />
+
+    <!-- Sun & Rays -->
+    <circle cx="340" cy="146" r="30" fill="url(#fav-gold)" />
+    <rect x="352" y="62" width="23" height="52" rx="11.5" transform="rotate(9 363.5 88)" fill="url(#fav-gold)" />
+    <rect x="387" y="81" width="23" height="52" rx="11.5" transform="rotate(44 398.5 107)" fill="url(#fav-gold)" />
+    <rect x="404" y="121" width="23" height="52" rx="11.5" transform="rotate(83 415.5 147)" fill="url(#fav-gold)" />
   </g>
 </svg>

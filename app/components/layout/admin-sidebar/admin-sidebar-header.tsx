@@ -1,9 +1,10 @@
 import { Link } from 'react-router';
 
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
-import { Command, Layers, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
+import { Command, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
 
 interface AdminSidebarHeaderProps {
   isCollapsed?: boolean;
@@ -21,6 +22,13 @@ export function AdminSidebarHeader({
   if (isCollapsed) {
     return (
       <div className="flex flex-col items-center space-y-1.5">
+        <Link
+          to="/dashboard"
+          aria-label="SI-WADAY"
+          className="mb-1.5 flex h-9 w-9 items-center justify-center rounded-xl transition-transform hover:scale-105"
+        >
+          <BrandLogo size="sm" />
+        </Link>
         {onToggleCollapse ? (
           <Tooltip>
             <TooltipTrigger asChild>
@@ -69,9 +77,7 @@ export function AdminSidebarHeader({
       {/* Brand & Collapse Header */}
       <div className="flex items-center justify-between p-4 pb-2.5">
         <Link to="/dashboard" className="group flex min-w-0 items-center gap-3">
-          <div className="bg-accent-500 shadow-accent-500/20 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-white shadow-xs transition-transform group-hover:scale-105">
-            <Layers className="h-4.5 w-4.5" />
-          </div>
+          <BrandLogo size="sm" className="transition-transform group-hover:scale-105" />
           <span className="text-darknavy-900 truncate text-sm font-extrabold tracking-tight sm:text-base">
             SI-WADAY
           </span>

@@ -1,8 +1,10 @@
 import { Link } from 'react-router';
 
+import { BrandLogo } from '@/components/shared/brand-logo';
+
 import { FOOTER_NAV_LINKS, MITRA_AGENCIES } from '@/constants/navigation';
 
-import { Megaphone, PhoneCall } from 'lucide-react';
+import { PhoneCall } from 'lucide-react';
 
 export function Footer() {
   return (
@@ -12,9 +14,7 @@ export function Footer() {
           {/* Column 1: Brand Info */}
           <div className="space-y-4">
             <div className="flex items-center gap-2">
-              <div className="bg-accent-500 flex h-8 w-8 items-center justify-center rounded-xl text-xs font-bold text-white">
-                <Megaphone className="h-4 w-4" aria-hidden="true" />
-              </div>
+              <BrandLogo size="sm" />
               <span className="text-lg font-bold text-white">Si Waday</span>
             </div>
             <p className="text-xs leading-relaxed text-slate-400">
