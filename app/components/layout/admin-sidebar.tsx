@@ -76,7 +76,7 @@ export function AdminSidebar({
       {/* Desktop Persistent Sidebar (Collapsible) */}
       <aside
         className={cn(
-          'border-warm-200/90 fixed inset-y-0 left-0 z-40 hidden flex-col border-r bg-white shadow-xs transition-all duration-300 ease-in-out lg:flex',
+          'border-warm-200/90 fixed inset-y-0 left-0 z-40 hidden flex-col border-r bg-white shadow-xs lg:flex',
           isCollapsed ? 'w-16' : 'w-64'
         )}
       >

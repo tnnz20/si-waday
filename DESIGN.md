@@ -81,17 +81,17 @@ All shadcn primitives consume CSS custom properties configured in `:root` within
 
 ### 2.2 Functional Status & State Palette
 
-Semantic color palette for citizen grievance ticket statuses in feeds and tracking modals:
+Semantic 5-state ticket status tokens are defined in `:root` (and `.dark`) within [app/app.css](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/app/app.css) and consumed via [ticket-status-badge.tsx](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/app/components/shared/ticket-status-badge.tsx):
 
-- **Resolved (Selesai)**:
-  - Background & Text: `bg-emerald-100 text-emerald-700` (`#d1fae5` / `#047857`)
-  - Status Dot / Icon: `bg-emerald-500` (`#10b981`), checkmark icon `text-emerald-400`
-- **In Progress (Dalam Proses)**:
-  - Background & Text: `bg-amber-100 text-amber-700` (`#fef3c7` / `#b45309`)
-  - Status Dot: `bg-amber-500` (`#f59e0b`)
-- **Verified (Terverifikasi)**:
-  - Background & Text: `bg-blue-100 text-blue-700` (`#dbeafe` / `#1d4ed8`)
-  - Status Dot: `bg-blue-500` (`#3b82f6`)
+| Ticket Status (`TicketDbStatus`) | Token Prefix             | Light Fill (`bg`) / Border / Text / Dot                                                                   |
+| :------------------------------- | :----------------------- | :-------------------------------------------------------------------------------------------------------- |
+| `menunggu_verifikasi` (Pending)  | `--status-pending-*`     | `oklch(0.968 0.016 75)` / `oklch(0.9 0.036 74)` / `oklch(0.405 0.088 62)` / `oklch(0.695 0.14 68)`        |
+| `terverifikasi` (Verified)       | `--status-verified-*`    | `oklch(0.966 0.013 224)` / `oklch(0.895 0.032 224)` / `oklch(0.395 0.072 232)` / `oklch(0.625 0.118 230)` |
+| `sedang_diproses` (In Progress)  | `--status-in-progress-*` | `oklch(0.964 0.013 266)` / `oklch(0.892 0.032 266)` / `oklch(0.375 0.092 266)` / `oklch(0.575 0.15 266)`  |
+| `selesai` (Completed)            | `--status-completed-*`   | `oklch(0.966 0.014 158)` / `oklch(0.896 0.032 158)` / `oklch(0.39 0.082 160)` / `oklch(0.62 0.135 158)`   |
+| `ditolak` (Rejected)             | `--status-rejected-*`    | `oklch(0.965 0.015 16)` / `oklch(0.895 0.035 16)` / `oklch(0.415 0.115 16)` / `oklch(0.605 0.17 18)`      |
+
+- **Categorical Directory Badges (Admin Only):** Political party pills ([party-badge.tsx](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/app/components/dashboard/admin/party-badge.tsx)) and electoral district pills ([dapil-badge.tsx](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/app/components/dashboard/admin/dapil-badge.tsx)) use distinct categorical hues (e.g., `orange`, `indigo`, `sky`, `teal`, `emerald`, `amber`, `rose`) strictly for rapid table scanning — never purple/neon glow gradients.
 
 ### 2.3 Shadow & Elevation System
 
@@ -193,27 +193,23 @@ A 6-card value proposition layout (`grid-cols-1 md:grid-cols-3 gap-6`) designed 
 - **5 Standard Soft-Cards**: Containers styled with `soft-card rounded-3xl p-8 transition-all duration-300 hover:-translate-y-1` featuring icons on `bg-accent-50 text-accent-500` ("Secure & Verified", "Accessible Anywhere", "Real-Time Tracking", "Direct to Agencies", "Community Endorsement").
 - **1 High-Contrast Featured Focal Card**: The second card ("Zero Additional Cost") is saturated in full `bg-accent-500 text-white coral-glow` with a semi-transparent divider and action arrow, establishing an immediate visual anchor on the grid.
 
-### 4.5 Aspiration Feed & Filtering System
+### 4.5 Public Forms & Post-Submission Feedback (`/form/*`)
 
-- **Toolbar & Search**:
-  - Instant text filter: Rounded-full input with magnifying glass searching across title, description, citizen name, or district.
-  - Horizontal pill category tabs: "All Categories", "Infrastructure" (amber), "Public Services" (blue), "Environment" (emerald), "Healthcare" (rose).
-  - Active tab state: `bg-darknavy-900 text-white shadow-md`; inactive tab state: `bg-warm-100 text-slate-600 hover:bg-warm-200`.
-- **Feed Cards (`soft-card`)**:
-  - Card Header: Citizen avatar + author name + location + relative timestamp + semantic status chip.
-  - Title: Interactive bold heading clickable to inspect live ticket tracking.
-  - Body: Shortened summary clamped to 3 lines (`line-clamp-3`).
-  - Agency Bar: Rounded container (`bg-warm-100 border border-warm-200`) detailing assigned agency and monospaced Ticket ID.
-  - Card Footer: Interactive upvote button + comment counter.
-- **Empty State**: Dashed container (`border-dashed border-warm-300 bg-warm-100`) with an open folder icon displayed when search/filter queries return no results.
+Public citizen submissions are split into dedicated routes under [form-layout.tsx](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/app/layouts/form-layout.tsx):
 
-### 4.6 Ticket Tracking CTA Section
+- **Aspirasi Dapil DPRD (`/form/aspiration`)**: 2-step wizard strictly scoped to Kabupaten Tapin DPRD (Dapil 1–3) with identity verification (`IdentityStep`), Tapin legislator selector (`ProposalStep`), Leaflet map picker, image compression, multi-photo/document uploads, and server-side UUID/Dapil validation.
+- **Aduan Masyarakat (`/form/complaint`)**: 2-step public facility complaint wizard routed by DPRD Commission supervision.
+- **Post-Submission Satisfaction & Confirmation**: After submission, citizens complete the IKM/CSAT survey inside `FeedbackAlertDialog` and view `SubmissionSuccessCard` directly on the page (without exposing ticket tracking numbers or PII publicly). `/form/success/:ticketNumber` returns minimal `{ confirmation: { type, rating } }` metadata only.
 
-A full-bleed dark contrast section placed near the bottom (`bg-darknavy-900 text-white py-20`):
+### 4.6 Admin Dashboard System (`/dashboard/*`)
 
-- **Section Anchor Target**: Configured with `id="lacak-tiket"` allowing the Navbar "Lacak Tiket" button and deep links to smoothly anchor directly to this tracking tool.
-- **Visual Effect**: Dual ambient blur backdrops (`bg-accent-500/20 blur-3xl`).
-- **Tracking Form**: Semi-transparent monospaced input (`bg-white/10 border-white/20 uppercase font-mono`) paired with coral "Check Status" CTA button, triggering the `TrackModal`.
+All 10 operational routes share [admin-layout.tsx](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/app/layouts/admin-layout.tsx) (collapsible `AdminSidebar`, sticky `AdminHeader`, `max-w-7xl` content container, and route-level `HydrateFallback` skeletons from [dashboard-skeletons.tsx](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/app/components/dashboard/admin/dashboard-skeletons.tsx)):
+
+- **Overview (`/dashboard`)**: Live PostgreSQL Bento KPI cards (`soft-card`), recent activity feed, district distribution bars animated via GPU-composited `transform: scaleX(...)` (`origin-left`), and highlighted CSAT feedback card using crisp Lucide `<Star />` icons (no raw `★` glyphs).
+- **Tickets & Analytics Tables (`/dashboard/aspirations`, `/dashboard/complaints`, `/dashboard/satisfaction`)**: Rounded search inputs, pill filter bars (`TicketStatusFilterPills`), `TablePagination` (10/page for tickets & users, 6/page for CSAT), and shadcn `Empty` states when no records match.
+- **Ticket Detail Workbench (`/dashboard/aspirations/:ticketNumber`, `/dashboard/complaints/:ticketNumber`)**: Composed under `app/components/dashboard/admin/ticket-detail/` (`TicketHeroHeader`, `TicketReporterCard` with e-KTP blur toggle, `TicketSubstanceCard`, `TicketActivitySection`, `TicketActionPanel`).
+- **Directory & Account Management (`/dashboard/users/legislators`, `/dashboard/users/moderators` & `:slug` detail views)**: Manage both DPRD Tapin and DPR RI (`Dapil Kalimantan Selatan I`) legislators plus regional moderators with `PartyBadge`, `DapilBadge`, `AccountStatusBadge`, avatar uploads, password resets (`DEFAULT_USER_PASSWORD`), and audit trail logs.
+- **Sidebar User Menu (`AdminSidebarUserMenu`)**: Built with official shadcn `DropdownMenu` primitives (`DropdownMenu`, `DropdownMenuTrigger`, `DropdownMenuContent`, `DropdownMenuItem`, `DropdownMenuSeparator`), preserving keyboard navigation, focus handling, and collapsed logout tooltip mode.
 
 ### 4.7 FAQ Section (shadcn/ui Accordion)
 
@@ -228,40 +224,30 @@ A centered, focused container (`max-w-3xl`) built upon **shadcn/ui Accordion** p
 
 ### 4.8 Modals & Global Notifications (shadcn/ui Dialog & Sonner)
 
-- **AspirationModal & TrackModal (shadcn/ui Dialog)**:
-  - Both modals are constructed using shadcn **`Dialog`** primitives (`Dialog`, `DialogContent`, `DialogHeader`, `DialogTitle`, `DialogDescription`).
-  - Native accessibility: Screen reader focus management, escape key handlers, backdrop blur, and scroll locking handled declaratively.
-  - Modal headers feature dark branding `bg-darknavy-900 text-white rounded-t-3xl p-6 sm:p-8`, with custom styled close buttons.
-  - **TrackModal Timeline**: 4-step vertical timeline visualization with interactive status nodes (`Report Received`, `Admin Verified`, `Field Work In Progress`, `Resolution Completed`).
+- **Admin & Form Dialogs (shadcn/ui Dialog / AlertDialog)**:
+  - All modals (`FeedbackAlertDialog`, attachment lightbox in `TicketDetailView`, user CRUD/confirmation dialogs in `user-action-dialogs.tsx`, logout confirmation) are constructed using official shadcn **`Dialog`** / **`AlertDialog`** primitives with native focus trapping, Escape handling, and scroll locking.
+  - Operational dashboard dialogs use clean white headers with `border-warm-200` dividers for calm readability during extended administrative workflows.
 - **Global Toast Notifications (Sonner)**:
-  - The application replaces ad-hoc floating containers with **shadcn `sonner`** via `<Toaster position="bottom-right" richColors />` mounted once inside `app/layouts/home-layout.tsx`.
+  - Standardized on **shadcn `sonner`** via `<Toaster position="bottom-right" richColors />` mounted once inside each persistent layout shell (`home-layout.tsx`, `form-layout.tsx`, `auth-layout.tsx`, `admin-layout.tsx`).
   - Dispatched imperatively from any component or action handler with zero prop drilling:
     ```typescript
     import { toast } from 'sonner';
 
     toast.success('Aspirasi Terkirim!', {
-      description: 'Laporan Anda telah berhasil dicatat dengan ID ASP-2026-9081.',
+      description: 'Laporan Anda telah berhasil disimpan.',
     });
     ```
-  - Displays high-contrast civic alerts with subtle borders, rich status coloring, and fluid entry/exit spring physics.
 
-### 4.9 Navigation, Layout Chrome & Dedicated Routes
+### 4.9 Navigation, Layout Chrome & Brand Mark
 
+- **Brand Logo (`app/components/shared/brand-logo.tsx`)**:
+  - Renders the vector emerald-green & gold emblem (`/logo.svg`) consistently across `Navbar`, `Footer`, `FormLayout`, `AuthLayout`, and `AdminSidebarHeader` (expanded and collapsed states).
 - **GlobalNav (`app/components/layout/navbar.tsx`)**:
-  - Sticky glassmorphic bar (`sticky top-0 z-40 border-b border-warm-300/60 bg-warm-100/90 backdrop-blur-md`).
-  - Si Waday brand identity with rounded coral megaphone icon container.
-  - Desktop navigation items with gentle coral hover accents.
-  - **Quick Action Links**:
-    - **"Lacak Tiket"**: Links smoothly to the in-page anchor `/#lacak-tiket` via `<Link to="/#lacak-tiket">`.
-    - **"Tulis Aspirasi"**: Direct navigation to the dedicated aspiration submission route `to="/aspiration"` via `<Link to="/aspiration">`.
+  - Sticky glassmorphic bar (`sticky top-0 z-40 border-b border-warm-300/60 bg-background/90 backdrop-blur-md`).
+  - Action dropdown **"Tulis Aspirasi"** linking directly to `/form/complaint` (Aduan Masyarakat) and `/form/aspiration` (Aspirasi Dapil DPRD Tapin).
   - Responsive mobile drawer menu for screen widths under 768px.
-- **Dedicated Submission Page (`app/routes/aspiration.tsx`)**:
-  - Full-page citizen form route wrapped seamlessly by `HomeLayout`.
-  - Built with shadcn **`Card`**, **`Input`**, **`Textarea`**, **`Switch`**, **`Select`**, and **`Button`**.
-  - Features an "Anonymous Submission" toggle that locks identity fields for privacy.
 - **SiteFooter (`app/components/layout/footer.tsx`)**:
-  - Full obsidian backdrop (`bg-darknavy-900 border-t border-darknavy-800 text-slate-400`).
-  - 4 columns: Platform overview, Quick navigation links, Partner Government Agencies (Public Works, Transport, Environment, Health), and Emergency 112 Hotline badge.
+  - Full obsidian backdrop (`bg-darknavy-900 border-t border-darknavy-800 text-slate-400`) with `<BrandLogo size="sm" />`, navigation links, DPRD Commissions, and Call Center 112 hotline badge.
 
 ---
 
@@ -475,59 +461,34 @@ In Tailwind CSS v4, tokens are defined centrally in [app/app.css](file:///c:/Use
 ### 8.2 React Router v8 Route Conventions & Layout Manifest
 
 - **Route Layout Nesting (`app/routes.ts`)**:
-  Persistent layout shells wrap child routes via `layout()`, providing shared navigation, footers, and toast providers:
-  ```typescript
-  import { type RouteConfig, index, layout, route } from '@react-router/dev/routes';
-
-  export default [
-    layout('layouts/home-layout.tsx', [
-      index('routes/home.tsx'),
-      route('aspiration', 'routes/aspiration.tsx'),
-    ]),
-  ] satisfies RouteConfig;
-  ```
-- **SEO & Meta Export**: Use declarative `meta()` in route modules such as [app/routes/home.tsx](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/app/routes/home.tsx):
-  ```typescript
-  import type { Route } from './+types/home';
-
-  export const meta: Route.MetaFunction = () => [
-    { title: 'Si Waday - Wadah Aspirasi & Aduan Warga' },
-    {
-      name: 'description',
-      content: 'Platform aspirasi dan pengaduan warga yang transparan, responsif, dan akuntabel.',
-    },
-  ];
-  ```
+  Persistent layout shells wrap child route groups via `layout()` (`home-layout.tsx`, `form-layout.tsx`, `auth-layout.tsx`, `admin-layout.tsx`), providing shared navigation, footers, skeletons, and `<Toaster />`.
+- **SEO & Open Graph Meta Export**: Public routes (`/`, `/form/aspiration`, `/form/complaint`, `/form/success/:ticketNumber`, `/auth/login`) export `meta()` using `buildSeoMeta()` and `resolveSiteOrigin()` from [app/lib/seo.ts](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/app/lib/seo.ts) so every shared link includes complete Open Graph and Twitter Card tags.
 - **Directory Hierarchy & Responsibilities**:
-  - `app/layouts/`: Route layout shells hosting `<Outlet />` (e.g. `home-layout.tsx`).
-  - `app/components/layout/`: Reusable structural layout blocks (`navbar.tsx`, `footer.tsx`).
-  - `app/components/home/`: Domain presentation widgets for the landing route (`hero.tsx`, `features.tsx`, `feed.tsx`, `stats.tsx`, `cta-tracking.tsx`, `faq.tsx`, `modals.tsx`).
-  - `app/components/ui/`: shadcn/ui primitives (`dialog.tsx`, `accordion.tsx`, `sonner.tsx`, etc.).
-  - `app/components/shared/`: Shared reusable components across multiple routes.
-  - `app/routes/`: Route modules (`home.tsx`, `aspiration.tsx`).
-  - `app/types/`: Domain TypeScript types (`aspiration.ts`, `ui.ts`).
-  - `app/constants/`: Static configuration & datasets (`aspirations.ts`, `faq.ts`, `navigation.ts`).
+  - `app/layouts/`: Route layout shells hosting `<Outlet />` (`home-layout.tsx`, `form-layout.tsx`, `auth-layout.tsx`, `admin-layout.tsx`).
+  - `app/components/layout/`: Reusable structural layout blocks (`navbar.tsx`, `footer.tsx`, `admin-sidebar/*`).
+  - `app/components/home/`: Landing route sections (`hero.tsx`, `stats.tsx`, `features.tsx`, `faq.tsx`).
+  - `app/components/aspiration/`: Multi-step citizen form wizard widgets.
+  - `app/components/dashboard/admin/`: Admin overview, tables, ticket detail workbench (`ticket-detail/*`), user modals, skeletons, and categorical badges.
+  - `app/components/shared/`: Shared cross-route components (`brand-logo.tsx`, `table-pagination.tsx`, `status-pill.tsx`, `ticket-status-badge.tsx`, `account-status-badge.tsx`).
+  - `app/components/ui/`: shadcn/ui primitives (`dialog.tsx`, `dropdown-menu.tsx`, `accordion.tsx`, `empty.tsx`, `skeleton.tsx`, `sonner.tsx`, etc.).
+  - `app/routes/`: Route modules (`home.tsx`, `form/*`, `auth/*`, `dashboard/*`).
+  - `app/lib/`: Shared & server helpers (`seo.ts`, `auth.server.ts`, `session.server.ts`, `ticket.server.ts`, `audit.server.ts`, `upload.server.ts`, `logger.server.ts`).
+  - `app/types/` & `app/constants/`: Shared TypeScript interfaces, datasets, and `DEFAULT_SITE_URL` / `OG_IMAGE_PATH`.
 
-### 8.3 Favicon & Web Icon System
+### 8.3 Brand Logo, Favicon, App Icon & Open Graph System
 
-The application web icon is derived directly from the primary brand identity badge:
+The application identity is derived from the emerald-green & gold vector emblem ([public/logo.svg](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/public/logo.svg)):
 
-- **Vector Web Icon (`public/favicon.svg`)**:
-  - High-precision SVG icon formatted at `64x64` with squircle radius `rx="18"`.
-  - Background: Linear gradient from `#FF7557` to `#F05432` (`coral-gradient`).
-  - Foreground: Centered vector Megaphone path in crisp white (`#FFFFFF`) with `stroke-width="2.2"`.
-  - Infinitely scalable, ultra-lightweight (&lt; 1KB), with pixel-sharp rendering on Retina, 4K, dark mode, and light mode browser tab bars.
-- **Apple Touch Icon (`public/apple-touch-icon.png`)**:
-  - `180x180` high-density PNG for iOS Safari home screen bookmarks and mobile web app manifests.
-- **Legacy Fallback Favicon (`public/favicon.ico`)**:
-  - Multi-resolution packed binary container housing `16x16`, `32x32`, and `48x48` PNG image payloads.
-- **Root Manifest Registration (`app/root.tsx`)**:
-  - Registered declaratively in `links: Route.LinksFunction`:
-    ```typescript
-    export const links: Route.LinksFunction = () => [
-      { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
-      { rel: 'alternate icon', type: 'image/x-icon', href: '/favicon.ico' },
-      { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
-      // ...
-    ];
-    ```
+- **Primary Vector Emblem (`public/logo.svg`)**:
+  - `512×512` `viewBox` with transparent exterior around the rounded lime-to-emerald squircle, Banjar traditional pavilion silhouette, cream "Waday" bowl with emerald stripes & golden ribbon, 3 citizen figures, 3-dot speech bubble, and golden sun disc with 3 radiating rays.
+  - Rendered in-app via `<BrandLogo />` (`app/components/shared/brand-logo.tsx`).
+- **Browser Favicon (`public/favicon.svg` & `public/favicon.ico`)**:
+  - `public/favicon.svg`: Tighter-fill vector variant tuned for `16×16` and `32×32` browser tabs.
+  - `public/favicon.ico`: Multi-resolution binary ICO embedding `16×16`, `32×32`, and `48×48` PNG payloads.
+- **Mobile & App Icons (`public/apple-touch-icon.png`, `public/icon-192.png`, `public/icon-512.png`, `public/site.webmanifest`)**:
+  - `apple-touch-icon.png` (`180×180`): Full-bleed emerald-lime background for clean iOS home screen masking.
+  - `icon-192.png` (`192×192`) and `icon-512.png` (`512×512`): Transparent-edge PNG app icons registered in `public/site.webmanifest` (`theme_color: "#0A9946"`, `background_color: "#FAF5F0"`).
+- **Open Graph Preview Card (`public/og-image.png`)**:
+  - `1200×630` PNG social card with emerald-green & gold branding, `logo.svg`, **Si Waday — Wadah Aspirasi & Aduan Warga**, and `siwadai.tapinkab.go.id`.
+- **Root Registration (`app/root.tsx`)**:
+  - Registers `<meta name="theme-color" content="#0A9946" />`, `<html lang="id">`, root `loader()` origin detection, default `meta()` via `buildSeoMeta()`, and `links` for `/favicon.svg`, `/favicon.ico`, `/apple-touch-icon.png`, and `/site.webmanifest`.

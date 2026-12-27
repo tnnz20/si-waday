@@ -223,9 +223,10 @@ export function TicketActivitySection({
                   </div>
                   <Badge
                     variant="outline"
-                    className="text-darknavy-900 border-accent-300 bg-white px-3 py-0.5 text-xs font-bold shadow-2xs"
+                    className="text-darknavy-900 border-accent-300 inline-flex items-center gap-1 bg-white px-3 py-0.5 text-xs font-bold shadow-2xs"
                   >
-                    Rating: {fb.rating}/5 ★
+                    <span>Rating: {fb.rating}/5</span>
+                    <Star className="h-3 w-3 fill-amber-500 text-amber-500" aria-hidden="true" />
                   </Badge>
                 </div>
 

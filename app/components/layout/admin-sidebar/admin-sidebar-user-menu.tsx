@@ -1,11 +1,16 @@
-import * as React from 'react';
-
 import { toast } from 'sonner';
 
 import type { AuthUserPayload } from '@/lib/auth.server';
-import { cn, getInitials } from '@/lib/utils';
+import { getInitials } from '@/lib/utils';
 
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 import { ChevronRight, ChevronsUpDown, LogOut, User } from 'lucide-react';
@@ -21,30 +26,6 @@ export function AdminSidebarUserMenu({
   isCollapsed = false,
   onOpenLogoutDialog,
 }: AdminSidebarUserMenuProps) {
-  const [userMenuOpen, setUserMenuOpen] = React.useState(false);
-  const userMenuRef = React.useRef<HTMLDivElement | null>(null);
-
-  React.useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
-        setUserMenuOpen(false);
-      }
-    }
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        setUserMenuOpen(false);
-      }
-    }
-    if (userMenuOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-      document.addEventListener('keydown', handleKeyDown);
-    }
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [userMenuOpen]);
-
   const userName = currentUser?.fullName || 'Administrator Utama';
   const userEmail = currentUser?.email || 'admin@siwaday.tapinkab.go.id';
   const userRole = currentUser?.role || 'admin';
@@ -87,19 +68,45 @@ export function AdminSidebarUserMenu({
   }
 
   return (
-    <div className="border-warm-200/80 relative border-t p-3" ref={userMenuRef}>
-      {/* Floating User Popup Menu */}
-      {userMenuOpen ? (
-        <div className="border-warm-200 animate-in fade-in zoom-in-95 absolute right-3 bottom-full left-3 z-50 mb-2 overflow-hidden rounded-2xl border bg-white p-1.5 shadow-xl transition-all duration-150">
+    <div className="border-warm-200/80 border-t p-3">
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button
+            type="button"
+            className="border-warm-200 bg-warm-100/70 hover:bg-warm-200/80 hover:border-warm-300 data-[state=open]:ring-accent-500/30 data-[state=open]:bg-warm-200/90 group flex w-full items-center justify-between rounded-2xl border p-2 text-left shadow-2xs transition-colors data-[state=open]:ring-2"
+            aria-label="Menu Profil Pengguna"
+          >
+            <div className="flex min-w-0 items-center gap-2.5">
+              <Avatar className="border-warm-200 h-9 w-9 shrink-0 rounded-xl border shadow-2xs">
+                <AvatarFallback className="from-accent-500 flex h-full w-full items-center justify-center rounded-xl bg-linear-to-tr to-amber-500 text-xs font-extrabold text-white">
+                  {initials}
+                </AvatarFallback>
+              </Avatar>
+              <div className="min-w-0 flex-1">
+                <p className="text-darknavy-900 truncate text-xs font-bold sm:text-sm">
+                  {userName}
+                </p>
+                <p className="text-2xs truncate text-slate-500 sm:text-xs">{userRoleLabel}</p>
+              </div>
+            </div>
+            <ChevronsUpDown className="group-hover:text-darknavy-900 h-4 w-4 shrink-0 text-slate-400 transition-colors" />
+          </button>
+        </DropdownMenuTrigger>
+
+        <DropdownMenuContent
+          side="top"
+          align="start"
+          sideOffset={8}
+          className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-2xl p-1.5 shadow-xl"
+        >
           {/* Header: User Info + Chevron Right */}
-          <div
-            className="hover:bg-warm-100/70 flex cursor-pointer items-center justify-between rounded-xl p-2 transition-colors"
-            onClick={() => {
+          <DropdownMenuItem
+            onSelect={() => {
               toast.info('Profil Pengguna', {
                 description: `${userRoleLabel} • ${userEmail}`,
               });
-              setUserMenuOpen(false);
             }}
+            className="focus:bg-warm-100/70 focus:text-darknavy-900 flex items-center justify-between rounded-xl p-2 whitespace-normal"
           >
             <div className="flex min-w-0 items-center gap-2.5">
               <Avatar className="border-warm-200 h-9 w-9 shrink-0 rounded-xl border shadow-2xs">
@@ -113,66 +120,35 @@ export function AdminSidebarUserMenu({
               </div>
             </div>
             <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" />
-          </div>
+          </DropdownMenuItem>
 
-          <div className="border-warm-200/80 my-1 border-t" />
+          <DropdownMenuSeparator className="bg-warm-200/80" />
 
           {/* Menu Option: Profile */}
-          <button
-            type="button"
-            onClick={() => {
+          <DropdownMenuItem
+            onSelect={() => {
               toast.info('Pengaturan Profil', {
                 description: 'Kelola informasi identitas & akun pengguna.',
               });
-              setUserMenuOpen(false);
             }}
-            className="hover:bg-warm-100/80 text-darknavy-900 group flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold transition-colors"
+            className="focus:bg-warm-100/80 focus:text-darknavy-900 text-darknavy-900 flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold"
           >
             <User className="h-4 w-4 shrink-0 text-slate-500" />
             <span>Profile</span>
-          </button>
+          </DropdownMenuItem>
 
-          <div className="border-warm-200/80 my-1 border-t" />
+          <DropdownMenuSeparator className="bg-warm-200/80" />
 
           {/* Menu Option: Log out */}
-          <button
-            type="button"
-            onClick={() => {
-              setUserMenuOpen(false);
-              onOpenLogoutDialog();
-            }}
-            className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold text-rose-600 transition-colors hover:bg-rose-50"
+          <DropdownMenuItem
+            onSelect={onOpenLogoutDialog}
+            className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold text-rose-600 focus:bg-rose-50 focus:text-rose-700"
           >
             <LogOut className="h-4 w-4 shrink-0 text-rose-600" />
             <span>Log out</span>
-          </button>
-        </div>
-      ) : null}
-
-      {/* Trigger Button */}
-      <button
-        type="button"
-        onClick={() => setUserMenuOpen((prev) => !prev)}
-        className={cn(
-          'border-warm-200 bg-warm-100/70 hover:bg-warm-200/80 hover:border-warm-300 group flex w-full items-center justify-between rounded-2xl border p-2 text-left shadow-2xs transition-all',
-          userMenuOpen ? 'ring-accent-500/30 bg-warm-200/90 ring-2' : ''
-        )}
-        aria-expanded={userMenuOpen}
-        aria-label="Menu Profil Pengguna"
-      >
-        <div className="flex min-w-0 items-center gap-2.5">
-          <Avatar className="border-warm-200 h-9 w-9 shrink-0 rounded-xl border shadow-2xs">
-            <AvatarFallback className="from-accent-500 flex h-full w-full items-center justify-center rounded-xl bg-linear-to-tr to-amber-500 text-xs font-extrabold text-white">
-              {initials}
-            </AvatarFallback>
-          </Avatar>
-          <div className="min-w-0 flex-1">
-            <p className="text-darknavy-900 truncate text-xs font-bold sm:text-sm">{userName}</p>
-            <p className="text-2xs truncate text-slate-500 sm:text-xs">{userRoleLabel}</p>
-          </div>
-        </div>
-        <ChevronsUpDown className="group-hover:text-darknavy-900 h-4 w-4 shrink-0 text-slate-400 transition-colors" />
-      </button>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </div>
   );
 }

@@ -912,119 +912,72 @@ export function DewanTab({ legislators, searchQuery }: DewanTabProps) {
                         </td>
 
                         <td className="px-4 py-3.5 text-center whitespace-nowrap">
-                          <div className="border-warm-200/80 bg-warm-50/70 inline-flex items-center gap-0.5 rounded-xl border p-0.5">
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <Button
-                                  asChild
-                                  variant="ghost"
-                                  size="icon"
-                                  className="hover:text-darknavy-900 h-7 w-7 rounded-lg text-slate-500 hover:bg-white hover:shadow-2xs"
-                                >
-                                  <Link to={detailHref} aria-label={`Lihat detail ${rep.name}`}>
-                                    <Eye className="h-3.5 w-3.5" />
-                                  </Link>
-                                </Button>
-                              </TooltipTrigger>
-                              <TooltipContent
-                                side="top"
-                                className="rounded-xl px-2.5 py-1.5 text-xs"
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className="hover:bg-warm-100 h-8 w-8 rounded-xl text-slate-500"
+                                aria-label={`Menu aksi untuk ${rep.name}`}
                               >
-                                Lihat Detail
-                              </TooltipContent>
-                            </Tooltip>
-
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="icon"
-                                  onClick={() => {
-                                    setSelectedUser(rep);
-                                    setIsEditDialogOpen(true);
-                                  }}
-                                  aria-label={`Edit profil ${rep.name}`}
-                                  className="hover:text-status-verified-text h-7 w-7 rounded-lg text-slate-500 hover:bg-white hover:shadow-2xs"
-                                >
-                                  <Pencil className="h-3.5 w-3.5" />
-                                </Button>
-                              </TooltipTrigger>
-                              <TooltipContent
-                                side="top"
-                                className="rounded-xl px-2.5 py-1.5 text-xs"
+                                <MoreHorizontal className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent
+                              align="end"
+                              className="min-w-44 rounded-2xl shadow-xl"
+                            >
+                              <DropdownMenuLabel>Aksi Anggota</DropdownMenuLabel>
+                              <DropdownMenuItem asChild>
+                                <Link to={detailHref} className="flex items-center gap-2">
+                                  <Eye className="h-4 w-4 text-slate-500" />
+                                  <span>Lihat Detail</span>
+                                </Link>
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onSelect={() => {
+                                  setSelectedUser(rep);
+                                  setIsEditDialogOpen(true);
+                                }}
+                                className="flex items-center gap-2"
                               >
-                                Edit Profil
-                              </TooltipContent>
-                            </Tooltip>
-
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="icon"
-                                  className="hover:text-darknavy-900 h-7 w-7 rounded-lg text-slate-500 hover:bg-white hover:shadow-2xs"
-                                  aria-label={`Menu aksi lainnya untuk ${rep.name}`}
-                                >
-                                  <MoreHorizontal className="h-3.5 w-3.5" />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent
-                                align="end"
-                                className="min-w-44 rounded-2xl shadow-xl"
+                                <Pencil className="text-status-verified-dot h-4 w-4" />
+                                <span>Edit Profil</span>
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onSelect={() => {
+                                  setSelectedUser(rep);
+                                  setIsResetPassOpen(true);
+                                }}
+                                className="flex items-center gap-2"
                               >
-                                <DropdownMenuLabel>Aksi Anggota</DropdownMenuLabel>
-                                <DropdownMenuItem asChild>
-                                  <Link to={detailHref} className="flex items-center gap-2">
-                                    <Eye className="h-4 w-4 text-slate-500" />
-                                    <span>Lihat Detail</span>
-                                  </Link>
-                                </DropdownMenuItem>
-                                <DropdownMenuItem
-                                  onSelect={() => {
-                                    setSelectedUser(rep);
-                                    setIsEditDialogOpen(true);
-                                  }}
-                                  className="flex items-center gap-2"
-                                >
-                                  <Pencil className="text-status-verified-dot h-4 w-4" />
-                                  <span>Edit Profil</span>
-                                </DropdownMenuItem>
-                                <DropdownMenuItem
-                                  onSelect={() => {
-                                    setSelectedUser(rep);
-                                    setIsResetPassOpen(true);
-                                  }}
-                                  className="flex items-center gap-2"
-                                >
-                                  <KeyRound className="text-status-pending-dot h-4 w-4" />
-                                  <span>Reset Password</span>
-                                </DropdownMenuItem>
-                                <DropdownMenuItem
-                                  onSelect={() => {
-                                    setSelectedUser(rep);
-                                    setIsStatusDialogOpen(true);
-                                  }}
-                                  className="flex items-center gap-2"
-                                >
-                                  <Power className="h-4 w-4 text-slate-600" />
-                                  <span>{rep.isActive ? 'Nonaktifkan Akun' : 'Aktifkan Akun'}</span>
-                                </DropdownMenuItem>
-                                <DropdownMenuSeparator />
-                                <DropdownMenuItem
-                                  onSelect={() => {
-                                    setSelectedUser(rep);
-                                    setIsDeleteDialogOpen(true);
-                                  }}
-                                  className="flex items-center gap-2 text-rose-600 focus:bg-rose-50 focus:text-rose-700"
-                                >
-                                  <Trash2 className="h-4 w-4" />
-                                  <span>Hapus Pengguna</span>
-                                </DropdownMenuItem>
-                              </DropdownMenuContent>
-                            </DropdownMenu>
-                          </div>
+                                <KeyRound className="text-status-pending-dot h-4 w-4" />
+                                <span>Reset Password</span>
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onSelect={() => {
+                                  setSelectedUser(rep);
+                                  setIsStatusDialogOpen(true);
+                                }}
+                                className="flex items-center gap-2"
+                              >
+                                <Power className="h-4 w-4 text-slate-600" />
+                                <span>{rep.isActive ? 'Nonaktifkan Akun' : 'Aktifkan Akun'}</span>
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem
+                                onSelect={() => {
+                                  setSelectedUser(rep);
+                                  setIsDeleteDialogOpen(true);
+                                }}
+                                className="flex items-center gap-2 text-rose-600 focus:bg-rose-50 focus:text-rose-700"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                                <span>Hapus Pengguna</span>
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
                         </td>
                       </tr>
                     );

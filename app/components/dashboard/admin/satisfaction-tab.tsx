@@ -138,8 +138,10 @@ export function SatisfactionTab({ analytics, reviews, pagination }: Satisfaction
                       </span>
                       <div className="bg-warm-100 h-2.5 flex-1 overflow-hidden rounded-full">
                         <div
-                          className="h-full rounded-full bg-amber-400 transition-all duration-500"
-                          style={{ width: `${d.percentage}%` }}
+                          className="h-full w-full origin-left rounded-full bg-amber-400 transition-transform duration-500"
+                          style={{
+                            transform: `scaleX(${Math.max(0, Math.min(100, d.percentage)) / 100})`,
+                          }}
                         />
                       </div>
                       <span className="w-16 text-right font-mono text-xs font-semibold text-slate-500">

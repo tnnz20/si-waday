@@ -212,8 +212,9 @@ export function OverviewTab({ stats, currentUser }: OverviewTabProps) {
                 <span className="text-darknavy-900 text-3xl font-black tracking-tight whitespace-nowrap sm:text-4xl">
                   {stats.csat.totalReviews > 0 ? stats.csat.averageRating.toFixed(1) : '—'}
                 </span>
-                <span className="text-xs font-bold whitespace-nowrap text-amber-500 sm:text-sm">
-                  / 5.0 ★
+                <span className="inline-flex items-center gap-1 text-xs font-bold whitespace-nowrap text-amber-500 sm:text-sm">
+                  <span>/ 5.0</span>
+                  <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
                 </span>
               </div>
               <p className="text-2xs mt-2 line-clamp-1 leading-normal text-slate-500 sm:text-xs">
@@ -395,8 +396,10 @@ export function OverviewTab({ stats, currentUser }: OverviewTabProps) {
                         </div>
                         <div className="bg-warm-100 h-2 w-full overflow-hidden rounded-full">
                           <div
-                            className="bg-accent-500 h-full rounded-full transition-all duration-500"
-                            style={{ width: `${kec.percentage}%` }}
+                            className="bg-accent-500 h-full w-full origin-left rounded-full transition-transform duration-500"
+                            style={{
+                              transform: `scaleX(${Math.max(0, Math.min(100, kec.percentage)) / 100})`,
+                            }}
                           />
                         </div>
                       </div>
@@ -439,9 +442,13 @@ export function OverviewTab({ stats, currentUser }: OverviewTabProps) {
                       </span>
                       <Badge
                         variant="outline"
-                        className="shrink-0 border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-amber-700"
+                        className="inline-flex shrink-0 items-center gap-1 border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-amber-700"
                       >
-                        {stats.highlightedFeedback.rating} / 5 ★
+                        <span>{stats.highlightedFeedback.rating} / 5</span>
+                        <Star
+                          className="h-3 w-3 fill-amber-500 text-amber-500"
+                          aria-hidden="true"
+                        />
                       </Badge>
                     </div>
                   </div>

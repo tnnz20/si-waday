@@ -76,12 +76,7 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
       />
 
       {/* Main Content Area */}
-      <div
-        className={cn(
-          'flex min-w-0 flex-1 flex-col transition-all duration-300',
-          isCollapsed ? 'lg:pl-16' : 'lg:pl-64'
-        )}
-      >
+      <div className={cn('flex min-w-0 flex-1 flex-col', isCollapsed ? 'lg:pl-16' : 'lg:pl-64')}>
         {/* Sticky Header */}
         <div className="bg-warm-100/85 sticky top-0 z-30 w-full px-4 pt-4 pb-2 backdrop-blur-md sm:px-6 sm:pt-6 lg:px-8">
           <div className="mx-auto max-w-7xl">
