@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { and, eq, isNull, ne } from 'drizzle-orm';
 
 import { userProfiles, users } from '../app/db/schema/schema';
 import { hashPassword } from '../app/lib/auth.server';
@@ -10,9 +10,18 @@ export async function seedAdmin(context?: ScriptDb) {
   const db = context?.db || ownContext!.db;
 
   try {
-    const adminEmail = process.env.ADMIN_EMAIL || 'admin@siwaday.tapinkab.go.id';
+    const adminEmail = (
+      process.env.ADMIN_EMAIL?.trim() || 'admin@siwaday.tapinkab.go.id'
+    ).toLowerCase();
+    const adminUsername = (process.env.ADMIN_USERNAME?.trim() || 'admin').toLowerCase();
     const adminPassword = process.env.ADMIN_PASSWORD || 'Admin123!';
-    const adminName = process.env.ADMIN_NAME || 'Administrator Si Wadai';
+    const adminName = process.env.ADMIN_NAME?.trim() || 'Administrator Si Wadai';
+
+    if (!/^[a-z0-9][a-z0-9._-]{1,49}$/.test(adminUsername)) {
+      throw new Error(
+        'Invalid ADMIN_USERNAME in environment: must be 2–50 characters, start with a letter or digit, and use only letters, digits, ".", "_", or "-".'
+      );
+    }
 
     const parsedPassword = passwordSchema.safeParse(adminPassword);
     if (!parsedPassword.success) {
@@ -20,7 +29,7 @@ export async function seedAdmin(context?: ScriptDb) {
       throw new Error(`Invalid ADMIN_PASSWORD in environment: ${reasons}`);
     }
 
-    console.log(`🌱 Seeding Super Admin account (${adminEmail})...`);
+    console.log(`🌱 Seeding Super Admin account (${adminEmail} / @${adminUsername})...`);
 
     const passwordHash = hashPassword(parsedPassword.data);
 
@@ -59,6 +68,25 @@ export async function seedAdmin(context?: ScriptDb) {
       userId = newUser.id;
     }
 
+    // Ensure adminUsername (slug) is not already taken by another active account
+    const [conflictingProfile] = await db
+      .select({ id: userProfiles.id })
+      .from(userProfiles)
+      .where(
+        and(
+          eq(userProfiles.slug, adminUsername),
+          isNull(userProfiles.deletedAt),
+          ne(userProfiles.userId, userId)
+        )
+      )
+      .limit(1);
+
+    if (conflictingProfile) {
+      throw new Error(
+        `ADMIN_USERNAME "${adminUsername}" is already in use by another active account.`
+      );
+    }
+
     // Check or update user profile
     const [existingProfile] = await db
       .select()
@@ -71,7 +99,7 @@ export async function seedAdmin(context?: ScriptDb) {
         .update(userProfiles)
         .set({
           fullName: adminName,
-          slug: 'admin',
+          slug: adminUsername,
           gender: 'male',
           regionId: null,
           updatedAt: new Date(),
@@ -81,13 +109,13 @@ export async function seedAdmin(context?: ScriptDb) {
       await db.insert(userProfiles).values({
         userId,
         fullName: adminName,
-        slug: 'admin',
+        slug: adminUsername,
         gender: 'male',
         regionId: null,
       });
     }
 
-    console.log(`✅ Super Admin seeded successfully: ${adminEmail}`);
+    console.log(`✅ Super Admin seeded successfully: ${adminEmail} (username: ${adminUsername})`);
   } finally {
     if (ownContext) {
       await ownContext.close();
