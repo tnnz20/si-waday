@@ -1,5 +1,5 @@
 # Stage 1: Dependencies & Build
-FROM node:26.13.1-alpine AS builder
+FROM node:26.15.1-alpine AS builder
 
 WORKDIR /app
 
@@ -16,7 +16,7 @@ RUN npm run build
 RUN npm prune --omit=dev
 
 # Stage 2: Production Runner
-FROM node:26.13.1-alpine AS runner
+FROM node:26.15.1-alpine AS runner
 
 WORKDIR /app
 

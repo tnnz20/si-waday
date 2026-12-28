@@ -62,7 +62,7 @@ export function OverviewTab({ stats, currentUser }: OverviewTabProps) {
                 </span>
               </div>
               <h2 className="text-xl leading-snug font-extrabold tracking-tight sm:text-2xl lg:text-3xl">
-                Pusat Data Aspirasi &amp; Aduan Warga SI-WADAY
+                Pusat Data Aspirasi &amp; Aduan Warga Si Wadai
               </h2>
               <p className="max-w-2xl text-xs leading-relaxed text-slate-300 sm:text-sm">
                 Memantau integrasi pengaduan publik ke komisi-komisi dewan dan aspirasi konstituen

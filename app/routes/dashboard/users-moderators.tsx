@@ -15,7 +15,7 @@ import { type ModeratorItem, ModeratorsTab } from '@/components/dashboard/admin/
 import type { Route } from './+types/users-moderators';
 
 export const meta: Route.MetaFunction = () => [
-  { title: 'Manajemen Moderator Regional • SI-WADAY Kabupaten Tapin' },
+  { title: 'Manajemen Moderator Regional • Si Wadai Kabupaten Tapin' },
   {
     name: 'description',
     content: 'Daftar akun verifikator regional per daerah pemilihan (Dapil) Kabupaten Tapin.',

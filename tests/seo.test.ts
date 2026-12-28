@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 
-import { DEFAULT_SITE_URL, OG_IMAGE_PATH } from '../app/constants/index';
+import { APP_NAME, DEFAULT_SITE_URL, OG_IMAGE_PATH } from '../app/constants/index';
 import { buildSeoMeta, resolveSiteOrigin } from '../app/lib/seo';
 
 const publicDir = path.resolve(process.cwd(), 'public');
@@ -35,7 +35,7 @@ test('resolveSiteOrigin reads root loader origin and falls back cleanly', () => 
 
 test('buildSeoMeta outputs complete Open Graph and Twitter card metadata', () => {
   const meta = buildSeoMeta({
-    title: 'Si Waday - Test',
+    title: 'Si Wadai - Test',
     description: 'Deskripsi uji SEO.',
     path: 'form/aspiration',
     origin: 'https://siwadai.tapinkab.go.id',
@@ -52,7 +52,8 @@ test('buildSeoMeta outputs complete Open Graph and Twitter card metadata', () =>
     }
   }
 
-  assert.equal(byKey.get('title'), 'Si Waday - Test');
+  assert.equal(APP_NAME, 'Si Wadai');
+  assert.equal(byKey.get('title'), 'Si Wadai - Test');
   assert.equal(byKey.get('description'), 'Deskripsi uji SEO.');
   assert.equal(byKey.get('og:type'), 'website');
   assert.equal(byKey.get('og:locale'), 'id_ID');
@@ -100,9 +101,13 @@ test('brand vector, favicon, app icon, manifest, and OG assets exist with valid 
   const manifest = JSON.parse(
     fs.readFileSync(path.join(publicDir, 'site.webmanifest'), 'utf8')
   ) as {
+    name: string;
+    short_name: string;
     icons: Array<{ src: string; sizes: string; type: string }>;
     theme_color: string;
   };
+  assert.equal(manifest.short_name, 'Si Wadai');
+  assert.ok(manifest.name.startsWith('Si Wadai'));
   assert.equal(manifest.theme_color, '#0A9946');
   const iconSrcs = manifest.icons.map((i) => i.src);
   assert.ok(iconSrcs.includes('/icon-192.png'));

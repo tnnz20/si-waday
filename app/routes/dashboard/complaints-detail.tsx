@@ -9,7 +9,7 @@ import { TicketDetailView } from '@/components/dashboard/admin/ticket-detail-vie
 import type { Route } from './+types/complaints-detail';
 
 export const meta: Route.MetaFunction = ({ params }) => [
-  { title: `Detail Aduan ${params.ticketNumber || ''} • SI-WADAY Kabupaten Tapin` },
+  { title: `Detail Aduan ${params.ticketNumber || ''} • Si Wadai Kabupaten Tapin` },
   {
     name: 'description',
     content: 'Detail pemeriksaan aduan masyarakat, tindak lanjut, dan umpan balik warga.',

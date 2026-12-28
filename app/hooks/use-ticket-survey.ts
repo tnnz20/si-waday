@@ -46,7 +46,7 @@ export function useTicketSurvey() {
 
       if (surveyFetcher.data?.success) {
         toast.success('Terima kasih atas penilaian Anda!', {
-          description: 'Laporan dan penilaian Anda telah berhasil diterima oleh SI-WADAY.',
+          description: 'Laporan dan penilaian Anda telah berhasil diterima oleh Si Wadai.',
         });
       } else {
         toast.error('Gagal Menyimpan Survei', {

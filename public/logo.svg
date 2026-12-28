@@ -144,11 +144,11 @@
       <path d="M 218 330 C 222 304 242 299 268 299 C 294 299 314 304 318 330 Z" />
     </g>
 
-    <!-- Smooth rounded back rim shoulders of Waday bowl -->
+    <!-- Smooth rounded back rim shoulders of Wadai bowl -->
     <path d="M 86 272 C 86 252 101 240 122 240 C 126 240 127 246 122 249 C 109 255 103 263 103 276 C 103 280 86 280 86 272 Z" fill="url(#cream-body)" />
     <path d="M 426 272 C 426 252 411 240 390 240 C 386 240 385 246 390 249 C 403 255 409 263 409 276 C 409 280 426 280 426 272 Z" fill="url(#cream-body)" />
 
-    <!-- Waday Bowl Body (outer shell + clipped emerald stripes & golden ribbon) -->
+    <!-- Wadai Bowl Body (outer shell + clipped emerald stripes & golden ribbon) -->
     <g filter="url(#soft-shadow)">
       <path d="M 86 270 C 86 364 158 430 256 430 C 354 430 426 364 426 270 C 384 300 326 318 256 318 C 186 318 128 300 86 270 Z" fill="url(#cream-body)" />
       <g clip-path="url(#bowl-clip)">

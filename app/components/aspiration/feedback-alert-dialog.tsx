@@ -88,7 +88,7 @@ export function FeedbackAlertDialog({
                 Beri Penilaian Pengalaman Anda
               </AlertDialogTitle>
               <AlertDialogDescription className="text-xs text-slate-300">
-                Satu langkah terakhir: Bantu kami mengevaluasi kemudahan layanan digital SI-WADAY
+                Satu langkah terakhir: Bantu kami mengevaluasi kemudahan layanan digital Si Wadai
                 Kabupaten Tapin sebelum menyelesaikan pengajuan Anda.
               </AlertDialogDescription>
             </div>
@@ -100,7 +100,7 @@ export function FeedbackAlertDialog({
           {/* Star Rating Box */}
           <div className="border-warm-200 bg-warm-50/60 rounded-2xl border p-4.5 text-center shadow-xs">
             <p className="text-darknavy-900 mb-2.5 text-xs font-bold sm:text-sm">
-              Seberapa mudah dan memuaskan pengalaman Anda menggunakan formulir SI-WADAY?
+              Seberapa mudah dan memuaskan pengalaman Anda menggunakan formulir Si Wadai?
             </p>
 
             <div className="flex items-center justify-center gap-1.5 sm:gap-2">

@@ -15,7 +15,7 @@ import { DewanTab, type LegislatorItem } from '@/components/dashboard/admin/dewa
 import type { Route } from './+types/users-legislators';
 
 export const meta: Route.MetaFunction = () => [
-  { title: 'Manajemen Anggota Dewan • SI-WADAY Kabupaten Tapin' },
+  { title: 'Manajemen Anggota Dewan • Si Wadai Kabupaten Tapin' },
   {
     name: 'description',
     content:

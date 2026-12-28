@@ -15,7 +15,7 @@ export function Footer() {
           <div className="space-y-4">
             <div className="flex items-center gap-2">
               <BrandLogo size="sm" />
-              <span className="text-lg font-bold text-white">Si Waday</span>
+              <span className="text-lg font-bold text-white">Si Wadai</span>
             </div>
             <p className="text-xs leading-relaxed text-slate-400">
               Portal resmi aspirasi pokok-pokok pikiran (Pokir) &amp; pengaduan masyarakat DPRD
@@ -71,7 +71,7 @@ export function Footer() {
         {/* Sub-Footer */}
         <div className="flex flex-col items-center justify-between gap-4 pt-8 text-xs text-slate-500 sm:flex-row">
           <p>
-            &copy; {new Date().getFullYear()} Si Waday — Sekretariat DPRD Kabupaten Tapin. Hak cipta
+            &copy; {new Date().getFullYear()} Si Wadai — Sekretariat DPRD Kabupaten Tapin. Hak cipta
             dilindungi.
           </p>
           <div className="flex gap-6">

@@ -20,7 +20,7 @@ import {
 import type { Route } from './+types/users-legislators-detail';
 
 export const meta: Route.MetaFunction = () => [
-  { title: 'Detail Profil Anggota Dewan • SI-WADAY Kabupaten Tapin' },
+  { title: 'Detail Profil Anggota Dewan • Si Wadai Kabupaten Tapin' },
   {
     name: 'description',
     content: 'Detail informasi profil, penugasan wilayah, dan riwayat audit anggota dewan.',

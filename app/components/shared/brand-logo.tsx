@@ -14,7 +14,7 @@ export interface BrandLogoProps {
   alt?: string;
 }
 
-export function BrandLogo({ size = 'md', className, alt = 'Logo Si Waday' }: BrandLogoProps) {
+export function BrandLogo({ size = 'md', className, alt = 'Logo Si Wadai' }: BrandLogoProps) {
   return (
     <img
       src="/logo.svg"

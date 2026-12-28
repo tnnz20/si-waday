@@ -12,7 +12,7 @@ export async function seedAdmin(context?: ScriptDb) {
   try {
     const adminEmail = process.env.ADMIN_EMAIL || 'admin@siwaday.tapinkab.go.id';
     const adminPassword = process.env.ADMIN_PASSWORD || 'Admin123!';
-    const adminName = process.env.ADMIN_NAME || 'Administrator Si-Waday';
+    const adminName = process.env.ADMIN_NAME || 'Administrator Si Wadai';
 
     const parsedPassword = passwordSchema.safeParse(adminPassword);
     if (!parsedPassword.success) {

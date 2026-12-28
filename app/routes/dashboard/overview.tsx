@@ -7,7 +7,7 @@ import { OverviewTab } from '@/components/dashboard/admin/overview-tab';
 import type { Route } from './+types/overview';
 
 export const meta: Route.MetaFunction = () => [
-  { title: 'Ringkasan Dashboard • SI-WADAY Kabupaten Tapin' },
+  { title: 'Ringkasan Dashboard • Si Wadai Kabupaten Tapin' },
   {
     name: 'description',
     content: 'Ringkasan eksekutif kinerja dan penyerapan aspirasi konstituen DPRD Kabupaten Tapin.',

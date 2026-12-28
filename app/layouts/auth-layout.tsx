@@ -24,7 +24,7 @@ export default function AuthLayout() {
           <div>
             <span className="text-darknavy-900 flex items-center gap-1.5 text-xl font-extrabold tracking-tight">
               <span>Si</span>
-              <span className="text-accent-500">Waday</span>
+              <span className="text-accent-500">Wadai</span>
             </span>
           </div>
         </Link>

@@ -596,7 +596,7 @@ export function ToggleStatusAlertDialog({ user, isOpen, onClose }: ToggleStatusA
             {willActivate ? (
               <>
                 Akun <strong className="text-darknavy-900 font-bold">{activeUser.name}</strong> akan
-                diaktifkan kembali dan dapat login mengakses sistem SI-WADAY.
+                diaktifkan kembali dan dapat login mengakses sistem Si Wadai.
               </>
             ) : (
               <>

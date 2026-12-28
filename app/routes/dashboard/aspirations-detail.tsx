@@ -9,7 +9,7 @@ import { TicketDetailView } from '@/components/dashboard/admin/ticket-detail-vie
 import type { Route } from './+types/aspirations-detail';
 
 export const meta: Route.MetaFunction = ({ params }) => [
-  { title: `Detail Aspirasi ${params.ticketNumber || ''} • SI-WADAY Kabupaten Tapin` },
+  { title: `Detail Aspirasi ${params.ticketNumber || ''} • Si Wadai Kabupaten Tapin` },
   {
     name: 'description',
     content: 'Detail lengkap usulan pokok pikiran DPRD, tindak lanjut, dan umpan balik warga.',

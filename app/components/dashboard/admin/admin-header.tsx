@@ -63,7 +63,7 @@ const ROUTE_HEADER_MAP: Record<string, RouteHeaderMeta> = {
   },
   '/dashboard/satisfaction': {
     title: 'Survei Kepuasan Aplikasi (CSAT)',
-    subtitle: 'Ulasan kemudahan, kecepatan, dan evaluasi pengguna SI-WADAY',
+    subtitle: 'Ulasan kemudahan, kecepatan, dan evaluasi pengguna Si Wadai',
     label: 'Survei CSAT',
     icon: Star,
     iconBoxClass: 'border-status-pending-border bg-status-pending-bg text-status-pending-text',

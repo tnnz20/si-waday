@@ -16,7 +16,7 @@ export const meta: Route.MetaFunction = ({ matches }) =>
   buildSeoMeta({
     title: `Konfirmasi Penyampaian • ${APP_NAME}`,
     description:
-      'Konfirmasi resmi penyampaian aspirasi dan aduan warga Kabupaten Tapin melalui SI-WADAY.',
+      'Konfirmasi resmi penyampaian aspirasi dan aduan warga Kabupaten Tapin melalui Si Wadai.',
     path: '/form/success',
     origin: resolveSiteOrigin(matches),
   });

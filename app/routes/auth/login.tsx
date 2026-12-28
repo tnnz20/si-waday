@@ -10,7 +10,7 @@ import type { Route } from './+types/login';
 
 export const meta: Route.MetaFunction = ({ matches }) =>
   buildSeoMeta({
-    title: 'Masuk • SI-WADAY Kabupaten Tapin',
+    title: 'Masuk • Si Wadai Kabupaten Tapin',
     description:
       'Pusat Kendali Terpadu Aduan Pelayanan Publik dan Pokok Pikiran DPRD Kabupaten Tapin.',
     path: '/auth/login',

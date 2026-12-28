@@ -7,7 +7,7 @@ import { TableViewSkeleton } from '@/components/dashboard/admin/dashboard-skelet
 import type { Route } from './+types/aspirations';
 
 export const meta: Route.MetaFunction = () => [
-  { title: 'Aspirasi Dapil & Pokir • SI-WADAY Kabupaten Tapin' },
+  { title: 'Aspirasi Dapil & Pokir • Si Wadai Kabupaten Tapin' },
   {
     name: 'description',
     content:

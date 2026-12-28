@@ -109,7 +109,7 @@ export function AdminSidebar({
             </AlertDialogTitle>
             <AlertDialogDescription className="text-xs text-slate-500 sm:text-sm">
               Apakah Anda yakin ingin mengakhiri sesi aktif ini? Anda harus memasukkan kredensial
-              akun kembali untuk mengakses dashboard SI-WADAY.
+              akun kembali untuk mengakses dashboard Si Wadai.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

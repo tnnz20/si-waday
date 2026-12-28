@@ -1,6 +1,6 @@
-# Design System: Si Waday (Wadah Aspirasi & Aduan Warga)
+# Design System: Si Wadai (Wadah Aspirasi & Aduan Warga)
 
-This document is the **Single Source of Truth (SSOT)** for visual design architecture, styling tokens, interface components, and motion interactions for the **Si Waday** (`si-waday`) platform. It is structured and maintained based on the implementation across [app/layouts/home-layout.tsx](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/app/layouts/home-layout.tsx), route modules under `app/routes/`, domain components in `app/components/home/`, layout chrome in `app/components/layout/`, shadcn/ui primitives in `app/components/ui/`, Tailwind CSS v4 styling in [app/app.css](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/app/app.css), and design directives from **Google Stitch (`stitch-design-taste`)**, **Tailwind CSS v4**, and **React Router v8 (Framework Mode)**.
+This document is the **Single Source of Truth (SSOT)** for visual design architecture, styling tokens, interface components, and motion interactions for the **Si Wadai** (`si-waday`) platform. It is structured and maintained based on the implementation across [app/layouts/home-layout.tsx](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/app/layouts/home-layout.tsx), route modules under `app/routes/`, domain components in `app/components/home/`, layout chrome in `app/components/layout/`, shadcn/ui primitives in `app/components/ui/`, Tailwind CSS v4 styling in [app/app.css](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/app/app.css), and design directives from **Google Stitch (`stitch-design-taste`)**, **Tailwind CSS v4**, and **React Router v8 (Framework Mode)**.
 
 ---
 
@@ -8,7 +8,7 @@ This document is the **Single Source of Truth (SSOT)** for visual design archite
 
 ### 1.1 Mood & Visual Character
 
-Si Waday embodies the visual identity of **Civic Warmth & High-Agency Transparency**. Rejecting the rigid, cold, and bureaucratic aesthetics of conventional public sector portals, this platform fuses social warmth with operational decisiveness:
+Si Wadai embodies the visual identity of **Civic Warmth & High-Agency Transparency**. Rejecting the rigid, cold, and bureaucratic aesthetics of conventional public sector portals, this platform fuses social warmth with operational decisiveness:
 
 - **Warm & Welcoming Canvas**: A soothing _Warm Sand / Cream_ background (`#faf5f0` & `#fdfbf7`) that is gentle on the eyes, creating an approachable, safe, and humane environment for citizens of all generations.
 - **Authoritative Contrast**: Navigation bars, modal headers, dark summary cards, primary text, and ticket tracking containers utilize _Obsidian Dark Navy_ (`#191b24`), establishing visual gravitas, institutional credibility, and firm structure.
@@ -42,7 +42,7 @@ The color token system integrates natively into **Tailwind CSS v4** via the `@th
 
 ### 2.1 Color Tokens Specification
 
-#### Si Waday Brand & Palette Tokens (@theme)
+#### Si Wadai Brand & Palette Tokens (@theme)
 
 | CSS / Tailwind Token                       | Hex / RGBA Value | Functional Role & Application                                                                                      |
 | :----------------------------------------- | :--------------- | :----------------------------------------------------------------------------------------------------------------- |
@@ -62,7 +62,7 @@ The color token system integrates natively into **Tailwind CSS v4** via the `@th
 
 #### shadcn/ui Semantic Token Mapping (:root)
 
-All shadcn primitives consume CSS custom properties configured in `:root` within [app/app.css](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/app/app.css), seamlessly harmonized with the Si Waday brand:
+All shadcn primitives consume CSS custom properties configured in `:root` within [app/app.css](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/app/app.css), seamlessly harmonized with the Si Wadai brand:
 
 | shadcn Token       | CSS Variable Value    | Mapped Utility Classes                      | Role in UI                                               |
 | :----------------- | :-------------------- | :------------------------------------------ | :------------------------------------------------------- |
@@ -170,7 +170,7 @@ The Hero features an asymmetric split-screen layout (`grid-cols-1 lg:grid-cols-1
   - Overlapping social proof avatar stack (`-space-x-2`) with community counter: _"14,800+ citizens participating"_.
 - **Right Column (Orbital Cluster)**:
   - Background Dashed Orbits: Concentric dashed circular tracks spinning slowly (`spin-slow`, subtle 40-second full rotation).
-  - Central Core Hub: Focal center circle `Si Waday` (`bg-accent-500 shadow-2xl shadow-accent-500/40`) with megaphone icon.
+  - Central Core Hub: Elevated white rounded emblem card (`rounded-3xl border border-warm-200 bg-white/95 shadow-2xl shadow-emerald-600/15`) featuring `<BrandLogo />` (`public/logo.svg`) and `Si Wadai` wordmark.
   - Satellite Cards:
     - Citizen Node: Avatar + "Road Repair" grievance tag with gentle bouncing motion (`animate-bounce`).
     - Verification Status Node: Avatar + "Verified" status chip.
@@ -374,7 +374,7 @@ a:active {
 
 ### 6.3 Accessibility & Motion Performance
 
-In strict compliance with WCAG 2.1 accessibility guidelines, motion design in Si Waday is engineered for smooth, performant rendering:
+In strict compliance with WCAG 2.1 accessibility guidelines, motion design in Si Wadai is engineered for smooth, performant rendering:
 
 - Animations avoid layout-reflow properties (`width`, `height`, `top`, `left`) and operate strictly on GPU-composited `transform` and `opacity`.
 - Perpetual animations (`spin-slow`, `animate-float`, `animate-bounce-slow`) have relaxed, non-distracting cycles (4s to 40s).
@@ -480,7 +480,7 @@ In Tailwind CSS v4, tokens are defined centrally in [app/app.css](file:///c:/Use
 The application identity is derived from the emerald-green & gold vector emblem ([public/logo.svg](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/public/logo.svg)):
 
 - **Primary Vector Emblem (`public/logo.svg`)**:
-  - `512×512` `viewBox` with transparent exterior around the rounded lime-to-emerald squircle, Banjar traditional pavilion silhouette, cream "Waday" bowl with emerald stripes & golden ribbon, 3 citizen figures, 3-dot speech bubble, and golden sun disc with 3 radiating rays.
+  - `512×512` `viewBox` with transparent exterior around the rounded lime-to-emerald squircle, Banjar traditional pavilion silhouette, cream "Wadai" bowl with emerald stripes & golden ribbon, 3 citizen figures, 3-dot speech bubble, and golden sun disc with 3 radiating rays.
   - Rendered in-app via `<BrandLogo />` (`app/components/shared/brand-logo.tsx`).
 - **Browser Favicon (`public/favicon.svg` & `public/favicon.ico`)**:
   - `public/favicon.svg`: Tighter-fill vector variant tuned for `16×16` and `32×32` browser tabs.
@@ -489,6 +489,6 @@ The application identity is derived from the emerald-green & gold vector emblem 
   - `apple-touch-icon.png` (`180×180`): Full-bleed emerald-lime background for clean iOS home screen masking.
   - `icon-192.png` (`192×192`) and `icon-512.png` (`512×512`): Transparent-edge PNG app icons registered in `public/site.webmanifest` (`theme_color: "#0A9946"`, `background_color: "#FAF5F0"`).
 - **Open Graph Preview Card (`public/og-image.png`)**:
-  - `1200×630` PNG social card with emerald-green & gold branding, `logo.svg`, **Si Waday — Wadah Aspirasi & Aduan Warga**, and `siwadai.tapinkab.go.id`.
+  - `1200×630` PNG social card with emerald-green & gold branding, `logo.svg`, **Si Wadai — Wadah Aspirasi & Aduan Warga**, and `siwadai.tapinkab.go.id`.
 - **Root Registration (`app/root.tsx`)**:
   - Registers `<meta name="theme-color" content="#0A9946" />`, `<html lang="id">`, root `loader()` origin detection, default `meta()` via `buildSeoMeta()`, and `links` for `/favicon.svg`, `/favicon.ico`, `/apple-touch-icon.png`, and `/site.webmanifest`.

@@ -1,15 +1,9 @@
 import { Link } from 'react-router';
 
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { Badge } from '@/components/ui/badge';
 
-import {
-  ArrowRight,
-  CheckCircle2,
-  Heart,
-  Megaphone,
-  MessageSquare,
-  PlayCircle,
-} from 'lucide-react';
+import { ArrowRight, CheckCircle2, Heart, MessageSquare, PlayCircle } from 'lucide-react';
 
 export function Hero() {
   return (
@@ -51,7 +45,7 @@ export function Hero() {
 
             {/* Subtitle description */}
             <p className="mx-auto max-w-xl text-base leading-relaxed font-normal text-slate-600 sm:text-lg lg:mx-0">
-              Si Waday menghubungkan gagasan, keluhan infrastruktur, dan apresiasi pelayanan publik
+              Si Wadai menghubungkan gagasan, keluhan infrastruktur, dan apresiasi pelayanan publik
               secara langsung dengan pihak berwenang secara transparan.
             </p>
 
@@ -116,9 +110,11 @@ export function Hero() {
               />
 
               {/* Central Core Node */}
-              <div className="bg-accent-500 shadow-accent-500/40 relative z-10 flex h-24 w-24 flex-col items-center justify-center rounded-full p-2 text-center text-xs font-extrabold text-white shadow-2xl">
-                <Megaphone className="mb-1 h-7 w-7" aria-hidden="true" />
-                <span>Si Waday</span>
+              <div className="border-warm-200 relative z-10 flex flex-col items-center gap-1.5 rounded-2xl border bg-white/95 p-2.5 shadow-2xl ring-4 shadow-emerald-600/15 ring-white/70 backdrop-blur-sm sm:gap-2 sm:rounded-3xl sm:p-3.5">
+                <BrandLogo className="h-11 w-11 drop-shadow-md sm:h-16 sm:w-16" />
+                <span className="text-darknavy-900 text-2xs font-extrabold tracking-tight sm:text-xs">
+                  Si <span className="text-accent-500">Wadai</span>
+                </span>
               </div>
 
               {/* Orbiting Satellite Node 1: Citizen Complaint */}

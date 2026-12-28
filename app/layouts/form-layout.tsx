@@ -18,7 +18,7 @@ export default function FormLayout() {
               <div className="flex items-center gap-2">
                 <span className="text-darknavy-900 text-sm font-extrabold tracking-tight">
                   <span>Si</span>
-                  <span className="text-accent-500">Waday</span>
+                  <span className="text-accent-500">Wadai</span>
                 </span>
                 <span className="bg-warm-100 text-darknavy-800 text-2xs rounded-full px-2 py-0.5 font-bold">
                   Kab. Tapin

@@ -9,7 +9,7 @@ import { TableViewSkeleton } from '@/components/dashboard/admin/dashboard-skelet
 import type { Route } from './+types/complaints';
 
 export const meta: Route.MetaFunction = () => [
-  { title: 'Aduan Masyarakat • SI-WADAY Kabupaten Tapin' },
+  { title: 'Aduan Masyarakat • Si Wadai Kabupaten Tapin' },
   {
     name: 'description',
     content: 'Manajemen dan verifikasi aduan pelayanan publik warga Kabupaten Tapin.',

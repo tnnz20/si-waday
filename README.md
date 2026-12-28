@@ -1,4 +1,4 @@
-# SI-WADAY
+# Si Wadai
 
 Wadah Aspirasi & Aduan Warga — **Latest Release:** [`v0.2.1`](https://github.com/tnnz20/si-waday/releases/tag/v0.2.1).
 
@@ -11,7 +11,7 @@ Wadah Aspirasi & Aduan Warga — **Latest Release:** [`v0.2.1`](https://github.c
 - **Database & ORM:** PostgreSQL 16 (Alpine), Drizzle ORM (`drizzle-orm`, `drizzle-kit`), `postgres`
 - **Tooling & Testing:** Vite v8, TypeScript 5.9, ESLint 10, Prettier, Node.js test runner (`tsx --test`)
 - **Logging & Validation:** Winston, Zod v4
-- **Infrastructure:** Podman / Docker Compose, Node.js `26.13.1-alpine` container (`Dockerfile`), GitHub Actions (`.github/workflows/deploy.yml`)
+- **Infrastructure:** Podman / Docker Compose, Node.js `26.15.1-alpine` container (`Dockerfile`), GitHub Actions (`.github/workflows/deploy.yml`)
 
 ---
 

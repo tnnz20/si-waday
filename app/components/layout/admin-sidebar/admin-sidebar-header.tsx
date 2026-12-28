@@ -24,7 +24,7 @@ export function AdminSidebarHeader({
       <div className="flex flex-col items-center space-y-1.5">
         <Link
           to="/dashboard"
-          aria-label="SI-WADAY"
+          aria-label="Si Wadai"
           className="mb-1.5 flex h-9 w-9 items-center justify-center rounded-xl transition-transform hover:scale-105"
         >
           <BrandLogo size="sm" />
@@ -79,7 +79,7 @@ export function AdminSidebarHeader({
         <Link to="/dashboard" className="group flex min-w-0 items-center gap-3">
           <BrandLogo size="sm" className="transition-transform group-hover:scale-105" />
           <span className="text-darknavy-900 truncate text-sm font-extrabold tracking-tight sm:text-base">
-            SI-WADAY
+            Si <span className="text-accent-500">Wadai</span>
           </span>
         </Link>
 

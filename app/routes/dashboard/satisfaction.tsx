@@ -11,10 +11,10 @@ import type { Route } from './+types/satisfaction';
 const DEFAULT_PAGE_SIZE = 6;
 
 export const meta: Route.MetaFunction = () => [
-  { title: 'Survei Kepuasan CSAT • SI-WADAY Kabupaten Tapin' },
+  { title: 'Survei Kepuasan CSAT • Si Wadai Kabupaten Tapin' },
   {
     name: 'description',
-    content: 'Indeks kepuasan masyarakat (CSAT) terhadap layanan pengaduan SI-WADAY Tapin.',
+    content: 'Indeks kepuasan masyarakat (CSAT) terhadap layanan pengaduan Si Wadai Tapin.',
   },
 ];
 

@@ -18,7 +18,7 @@ import { Toaster } from '@/components/ui/sonner';
 import type { Route } from './+types/admin-layout';
 
 export const meta: Route.MetaFunction = () => [
-  { title: 'Dashboard Admin • SI-WADAY Kabupaten Tapin' },
+  { title: 'Dashboard Admin • Si Wadai Kabupaten Tapin' },
   {
     name: 'description',
     content:

@@ -20,7 +20,7 @@ import {
 import type { Route } from './+types/users-moderators-detail';
 
 export const meta: Route.MetaFunction = () => [
-  { title: 'Detail Profil Moderator Regional • SI-WADAY Kabupaten Tapin' },
+  { title: 'Detail Profil Moderator Regional • Si Wadai Kabupaten Tapin' },
   {
     name: 'description',
     content: 'Detail informasi profil, verifikator wilayah, dan riwayat audit moderator regional.',
