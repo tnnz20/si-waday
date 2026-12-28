@@ -5,7 +5,7 @@ import { and, desc, eq, isNull, ne } from 'drizzle-orm';
 import { redirect } from 'react-router';
 
 import { createAuditLog } from '@/lib/audit.server';
-import { hashPassword } from '@/lib/auth.server';
+import { getValidatedDefaultUserPassword, hashPassword } from '@/lib/auth.server';
 import { resolveRegionIdByName } from '@/lib/region.server';
 import { requireAuth } from '@/lib/session.server';
 import { saveAvatarFile } from '@/lib/upload.server';
@@ -213,16 +213,11 @@ export async function action({ request }: Route.ActionArgs) {
 
   // Intent: Reset password to default from .env (fail-closed without fallback)
   if (intent === 'reset-password') {
-    const defaultPassword = process.env.DEFAULT_USER_PASSWORD;
-    if (!defaultPassword || !defaultPassword.trim()) {
-      return Response.json(
-        {
-          error:
-            'Gagal mereset password: DEFAULT_USER_PASSWORD belum dikonfigurasi pada file environment server (.env).',
-        },
-        { status: 500 }
-      );
+    const defaultPasswordResult = getValidatedDefaultUserPassword('mereset password');
+    if (!defaultPasswordResult.ok) {
+      return Response.json({ error: defaultPasswordResult.error }, { status: 500 });
     }
+    const defaultPassword = defaultPasswordResult.password;
 
     const passwordHash = hashPassword(defaultPassword);
     await db.update(users).set({ passwordHash, updatedAt: new Date() }).where(eq(users.id, userId));

@@ -2,6 +2,7 @@ import { eq } from 'drizzle-orm';
 
 import { userProfiles, users } from '../app/db/schema/schema';
 import { hashPassword } from '../app/lib/auth.server';
+import { passwordSchema } from '../app/schema/auth';
 import { type ScriptDb, getScriptDb } from './db';
 
 export async function seedAdmin(context?: ScriptDb) {
@@ -10,12 +11,18 @@ export async function seedAdmin(context?: ScriptDb) {
 
   try {
     const adminEmail = process.env.ADMIN_EMAIL || 'admin@siwaday.tapinkab.go.id';
-    const adminPassword = process.env.ADMIN_PASSWORD || 'admin123';
+    const adminPassword = process.env.ADMIN_PASSWORD || 'Admin123!';
     const adminName = process.env.ADMIN_NAME || 'Administrator Si-Waday';
+
+    const parsedPassword = passwordSchema.safeParse(adminPassword);
+    if (!parsedPassword.success) {
+      const reasons = parsedPassword.error.issues.map((issue) => issue.message).join(' ');
+      throw new Error(`Invalid ADMIN_PASSWORD in environment: ${reasons}`);
+    }
 
     console.log(`🌱 Seeding Super Admin account (${adminEmail})...`);
 
-    const passwordHash = hashPassword(adminPassword);
+    const passwordHash = hashPassword(parsedPassword.data);
 
     // Check if admin user already exists
     const [existingUser] = await db

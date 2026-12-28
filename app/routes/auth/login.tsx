@@ -1,4 +1,4 @@
-import { redirect, useNavigation } from 'react-router';
+import { data, redirect, useNavigation } from 'react-router';
 import { LoginCard } from '~/components/auth/login-card';
 import { authenticateUser, signAccessToken, signRefreshToken } from '~/lib/auth.server';
 import { createAuthCookies, getAuthUser } from '~/lib/session.server';
@@ -28,12 +28,17 @@ export async function loader({ request }: Route.LoaderArgs) {
   return { redirectTo };
 }
 
+type LoginActionData = {
+  error: string;
+  fieldErrors?: { identifier?: string; password?: string };
+};
+
 export async function action({ request }: Route.ActionArgs) {
   const formData = await request.formData();
   const rawData = {
     identifier: formData.get('identifier'),
     password: formData.get('password'),
-    redirectTo: formData.get('redirectTo'),
+    redirectTo: formData.get('redirectTo') ?? undefined,
   };
 
   const validation = loginSchema.safeParse(rawData);
@@ -49,10 +54,13 @@ export async function action({ request }: Route.ActionArgs) {
       }
     }
 
-    return {
-      error: 'Mohon periksa kembali isian formulir Anda.',
-      fieldErrors,
-    };
+    return data<LoginActionData>(
+      {
+        error: 'Mohon periksa kembali isian formulir Anda.',
+        fieldErrors,
+      },
+      { status: 400 }
+    );
   }
 
   const { identifier, password, redirectTo: rawRedirectTo } = validation.data;
@@ -63,7 +71,7 @@ export async function action({ request }: Route.ActionArgs) {
 
   const authResult = await authenticateUser(identifier, password);
   if (!authResult.success) {
-    return { error: authResult.error };
+    return data<LoginActionData>({ error: authResult.error }, { status: 401 });
   }
 
   const accessToken = await signAccessToken(authResult.user);

@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 import { regions, userProfiles, users } from '../app/db/schema/schema';
 import { hashPassword } from '../app/lib/auth.server';
+import { passwordSchema } from '../app/schema/auth';
 import { parseCsv } from './csv';
 import { type ScriptDb, getScriptDb } from './db';
 
@@ -21,7 +22,8 @@ export async function seedModerators(context?: ScriptDb) {
 
   try {
     console.log('🛡️ Seeding regional moderators...');
-    const defaultPasswordHash = hashPassword('Moderator2026!');
+    const defaultPassword = passwordSchema.parse('Moderator2026!');
+    const defaultPasswordHash = hashPassword(defaultPassword);
 
     const csvPath = path.resolve(
       path.dirname(fileURLToPath(import.meta.url)),

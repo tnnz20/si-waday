@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 import { regions, userProfiles, users } from '../app/db/schema/schema';
 import { hashPassword } from '../app/lib/auth.server';
+import { passwordSchema } from '../app/schema/auth';
 import { parseCsv } from './csv';
 import { type ScriptDb, getScriptDb } from './db';
 
@@ -172,7 +173,8 @@ export async function seedRepresentatives(context?: ScriptDb) {
     console.log(`✅ Seeded ${REGIONS_DATA.length} regions.`);
 
     // Password for all seeded representatives
-    const defaultPasswordHash = hashPassword('Dewan2026!');
+    const defaultPassword = passwordSchema.parse('Dewan2026!');
+    const defaultPasswordHash = hashPassword(defaultPassword);
 
     // Load all representatives (DPRD & DPR RI) from CSV
     const csvPath = path.resolve(

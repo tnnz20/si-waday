@@ -32,9 +32,18 @@ export function LoginCard({
     identifier?: string;
     password?: string;
   }>({});
+  const [dismissedServerError, setDismissedServerError] = React.useState(false);
+  const [dismissedServerFields, setDismissedServerFields] = React.useState<{
+    identifier?: boolean;
+    password?: boolean;
+  }>({});
 
-  const identifierError = clientErrors.identifier ?? fieldErrors?.identifier;
-  const passwordError = clientErrors.password ?? fieldErrors?.password;
+  const visibleError = !isSubmitting && !dismissedServerError ? error : undefined;
+  const identifierError =
+    clientErrors.identifier ??
+    (!dismissedServerFields.identifier ? fieldErrors?.identifier : undefined);
+  const passwordError =
+    clientErrors.password ?? (!dismissedServerFields.password ? fieldErrors?.password : undefined);
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     const result = loginSchema.safeParse({
@@ -56,10 +65,13 @@ export function LoginCard({
         }
       }
       setClientErrors(newErrors);
+      setDismissedServerError(true);
       return;
     }
 
     setClientErrors({});
+    setDismissedServerError(false);
+    setDismissedServerFields({});
   };
 
   return (
@@ -81,12 +93,12 @@ export function LoginCard({
           <input type="hidden" name="redirectTo" value={redirectTo} />
 
           {/* Error Notification Banner */}
-          {error ? (
+          {visibleError ? (
             <div className="animate-in fade-in flex items-center gap-2.5 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-700">
               <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-red-200 text-red-800">
                 !
               </span>
-              <span>{error}</span>
+              <span>{visibleError}</span>
             </div>
           ) : null}
 
@@ -110,8 +122,12 @@ export function LoginCard({
                   if (clientErrors.identifier) {
                     setClientErrors((prev) => ({ ...prev, identifier: undefined }));
                   }
+                  setDismissedServerError(true);
+                  setDismissedServerFields((prev) =>
+                    prev.identifier ? prev : { ...prev, identifier: true }
+                  );
                 }}
-                placeholder="admin atau nama@siwaday.tapinkab.go.id"
+                placeholder="Masukkan email atau username"
                 aria-invalid={identifierError ? 'true' : 'false'}
                 aria-describedby={identifierError ? 'identifier-error' : undefined}
                 className={cn(
@@ -149,8 +165,12 @@ export function LoginCard({
                   if (clientErrors.password) {
                     setClientErrors((prev) => ({ ...prev, password: undefined }));
                   }
+                  setDismissedServerError(true);
+                  setDismissedServerFields((prev) =>
+                    prev.password ? prev : { ...prev, password: true }
+                  );
                 }}
-                placeholder="••••••••"
+                placeholder="Masukkan kata sandi"
                 aria-invalid={passwordError ? 'true' : 'false'}
                 aria-describedby={passwordError ? 'password-error' : undefined}
                 className={cn(

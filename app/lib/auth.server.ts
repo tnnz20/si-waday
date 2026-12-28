@@ -3,6 +3,37 @@ import { SignJWT, jwtVerify } from 'jose';
 import crypto from 'node:crypto';
 import { db } from '~/db/index.server';
 import { type UserRole, userProfiles, users } from '~/db/schema/schema';
+import { passwordSchema } from '~/schema/auth';
+
+export type DefaultUserPasswordResult =
+  { ok: true; password: string } | { ok: false; error: string };
+
+/**
+ * Retrieves and validates DEFAULT_USER_PASSWORD from the environment against passwordSchema.
+ * Fails closed when unset, blank, or non-compliant.
+ */
+export function getValidatedDefaultUserPassword(
+  actionLabel: string,
+  rawPassword: string | undefined = process.env.DEFAULT_USER_PASSWORD
+): DefaultUserPasswordResult {
+  if (!rawPassword || !rawPassword.trim()) {
+    return {
+      ok: false,
+      error: `Gagal ${actionLabel}: DEFAULT_USER_PASSWORD belum dikonfigurasi pada file environment server (.env).`,
+    };
+  }
+
+  const parsed = passwordSchema.safeParse(rawPassword);
+  if (!parsed.success) {
+    const reasons = parsed.error.issues.map((issue) => issue.message).join(' ');
+    return {
+      ok: false,
+      error: `Gagal ${actionLabel}: DEFAULT_USER_PASSWORD pada environment server (.env) tidak memenuhi kebijakan kata sandi (${reasons}).`,
+    };
+  }
+
+  return { ok: true, password: parsed.data };
+}
 
 /**
  * Hashes a plaintext password using Node's native scrypt.
