@@ -5,21 +5,16 @@ import { Link, useLocation } from 'react-router';
 import { cn } from '@/lib/utils';
 
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { SidebarTrigger } from '@/components/ui/sidebar';
 
 import {
   Building2,
   ChevronRight,
   Landmark,
   LayoutDashboard,
-  Menu,
   ShieldCheck,
   Star,
 } from 'lucide-react';
-
-interface AdminHeaderProps {
-  onOpenMobileMenu?: () => void;
-}
 
 interface RouteHeaderMeta {
   title: string;
@@ -149,7 +144,7 @@ function resolveHeaderMeta(pathname: string): RouteHeaderMeta {
   return ROUTE_HEADER_MAP['/dashboard'];
 }
 
-export function AdminHeader({ onOpenMobileMenu }: AdminHeaderProps) {
+export function AdminHeader() {
   const location = useLocation();
   const currentTabInfo = resolveHeaderMeta(location.pathname);
   const TabIcon = currentTabInfo.icon;
@@ -158,20 +153,12 @@ export function AdminHeader({ onOpenMobileMenu }: AdminHeaderProps) {
   return (
     <header className="border-warm-200/90 rounded-3xl border bg-white shadow-xs transition-all">
       <div className="flex flex-col gap-4 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between lg:px-6 lg:py-4.5">
-        {/* Left Side: Bento Icon, Interactive Breadcrumb, Title & Subtitle */}
+        {/* Left Side: Sidebar Trigger, Bento Icon, Interactive Breadcrumb, Title & Subtitle */}
         <div className="flex items-center gap-3.5">
-          {onOpenMobileMenu ? (
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              onClick={onOpenMobileMenu}
-              className="border-warm-300/90 text-darknavy-900 hover:bg-warm-50 h-10 w-10 shrink-0 rounded-2xl bg-white shadow-2xs lg:hidden"
-              aria-label="Buka Menu Sidebar"
-            >
-              <Menu className="h-5 w-5" />
-            </Button>
-          ) : null}
+          <SidebarTrigger
+            className="border-warm-200 text-darknavy-900 hover:bg-warm-100 hover:text-darknavy-900 h-10 w-10 shrink-0 rounded-2xl border bg-white shadow-2xs md:hidden"
+            aria-label="Buka Menu Sidebar"
+          />
 
           <div
             className={cn(

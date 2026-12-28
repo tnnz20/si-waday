@@ -203,13 +203,13 @@ Public citizen submissions are split into dedicated routes under [form-layout.ts
 
 ### 4.6 Admin Dashboard System (`/dashboard/*`)
 
-All 10 operational routes share [admin-layout.tsx](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/app/layouts/admin-layout.tsx) (collapsible `AdminSidebar`, sticky `AdminHeader`, `max-w-7xl` content container, and route-level `HydrateFallback` skeletons from [dashboard-skeletons.tsx](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/app/components/dashboard/admin/dashboard-skeletons.tsx)):
+All 10 operational routes share [admin-layout.tsx](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/app/layouts/admin-layout.tsx) powered by official shadcn/ui `sidebar-07` primitives (`SidebarProvider` with `sidebar_state` cookie persistence, `Sidebar` `collapsible="icon"`, `SidebarRail`, `SidebarInset`, `SidebarTrigger`, sticky `AdminHeader`, `max-w-7xl` content container, and route-level `HydrateFallback` skeletons from [dashboard-skeletons.tsx](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/app/components/dashboard/admin/dashboard-skeletons.tsx)):
 
 - **Overview (`/dashboard`)**: Live PostgreSQL Bento KPI cards (`soft-card`), recent activity feed, district distribution bars animated via GPU-composited `transform: scaleX(...)` (`origin-left`), and highlighted CSAT feedback card using crisp Lucide `<Star />` icons (no raw `★` glyphs).
 - **Tickets & Analytics Tables (`/dashboard/aspirations`, `/dashboard/complaints`, `/dashboard/satisfaction`)**: Rounded search inputs, pill filter bars (`TicketStatusFilterPills`), `TablePagination` (10/page for tickets & users, 6/page for CSAT), and shadcn `Empty` states when no records match.
 - **Ticket Detail Workbench (`/dashboard/aspirations/:ticketNumber`, `/dashboard/complaints/:ticketNumber`)**: Composed under `app/components/dashboard/admin/ticket-detail/` (`TicketHeroHeader`, `TicketReporterCard` with e-KTP blur toggle, `TicketSubstanceCard`, `TicketActivitySection`, `TicketActionPanel`).
 - **Directory & Account Management (`/dashboard/users/legislators`, `/dashboard/users/moderators` & `:slug` detail views)**: Manage both DPRD Tapin and DPR RI (`Dapil Kalimantan Selatan I`) legislators plus regional moderators with `PartyBadge`, `DapilBadge`, `AccountStatusBadge`, avatar uploads, password resets (`DEFAULT_USER_PASSWORD`), and audit trail logs.
-- **Sidebar User Menu (`AdminSidebarUserMenu`)**: Built with official shadcn `DropdownMenu` primitives (`DropdownMenu`, `DropdownMenuTrigger`, `DropdownMenuContent`, `DropdownMenuItem`, `DropdownMenuSeparator`), preserving keyboard navigation, focus handling, and collapsed logout tooltip mode.
+- **Sidebar User Menu (`AdminSidebarUserMenu`)**: Follows the official shadcn `sidebar-07` `NavUser` pattern inside `SidebarFooter` using `SidebarMenuButton size="lg"` + `DropdownMenu` primitives, smoothly collapsing down to a centered `36×36` avatar with `side="right"` menu on desktop (`side="bottom"` on mobile).
 
 ### 4.7 FAQ Section (shadcn/ui Accordion)
 

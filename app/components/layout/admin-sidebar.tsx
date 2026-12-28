@@ -3,7 +3,6 @@ import * as React from 'react';
 import { Form } from 'react-router';
 
 import type { AuthUserPayload } from '@/lib/auth.server';
-import { cn } from '@/lib/utils';
 
 import {
   AlertDialog,
@@ -15,7 +14,13 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarHeader,
+  SidebarRail,
+} from '@/components/ui/sidebar';
 
 import { LogOut } from 'lucide-react';
 
@@ -23,82 +28,30 @@ import { AdminSidebarHeader } from './admin-sidebar/admin-sidebar-header';
 import { AdminSidebarNav } from './admin-sidebar/admin-sidebar-nav';
 import { AdminSidebarUserMenu } from './admin-sidebar/admin-sidebar-user-menu';
 
-export interface AdminSidebarProps {
+export interface AdminSidebarProps extends React.ComponentProps<typeof Sidebar> {
   currentUser?: AuthUserPayload;
-  isOpenMobile?: boolean;
-  onCloseMobile?: () => void;
-  isCollapsed?: boolean;
-  onToggleCollapse?: () => void;
-  onSearchFocus?: () => void;
 }
 
-export function AdminSidebar({
-  currentUser,
-  isOpenMobile = false,
-  onCloseMobile,
-  isCollapsed = false,
-  onToggleCollapse,
-  onSearchFocus,
-}: AdminSidebarProps) {
+export function AdminSidebar({ currentUser, ...props }: AdminSidebarProps) {
   const [isLogoutDialogOpen, setIsLogoutDialogOpen] = React.useState(false);
 
-  const renderSidebarContent = (collapsed: boolean, onDrawerClose?: () => void) => (
-    <div
-      className={cn(
-        'text-darknavy-900 flex h-full flex-col justify-between bg-white',
-        collapsed ? 'w-full items-center py-4' : ''
-      )}
-    >
-      <div className={cn('flex flex-col', collapsed ? 'items-center' : '')}>
-        <AdminSidebarHeader
-          isCollapsed={collapsed}
-          onToggleCollapse={onToggleCollapse}
-          onCloseMobile={onDrawerClose}
-          onSearchFocus={onSearchFocus}
-        />
-        <AdminSidebarNav
-          currentUser={currentUser}
-          isCollapsed={collapsed}
-          onCloseMobile={onDrawerClose}
-        />
-      </div>
-
-      <AdminSidebarUserMenu
-        currentUser={currentUser}
-        isCollapsed={collapsed}
-        onOpenLogoutDialog={() => setIsLogoutDialogOpen(true)}
-      />
-    </div>
-  );
-
   return (
-    <TooltipProvider delayDuration={150}>
-      {/* Desktop Persistent Sidebar (Collapsible) */}
-      <aside
-        className={cn(
-          'border-warm-200/90 fixed inset-y-0 left-0 z-40 hidden flex-col border-r bg-white shadow-xs lg:flex',
-          isCollapsed ? 'w-16' : 'w-64'
-        )}
-      >
-        {renderSidebarContent(isCollapsed)}
-      </aside>
-
-      {/* Mobile Drawer Overlay */}
-      {isOpenMobile ? (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
-          {/* Backdrop */}
-          <div
-            className="bg-darknavy-950/60 fixed inset-0 backdrop-blur-xs transition-opacity"
-            onClick={onCloseMobile}
-            aria-hidden="true"
+    <>
+      <Sidebar collapsible="icon" className="border-warm-200/90" {...props}>
+        <SidebarHeader className="border-warm-200/80 border-b p-3">
+          <AdminSidebarHeader />
+        </SidebarHeader>
+        <SidebarContent>
+          <AdminSidebarNav currentUser={currentUser} />
+        </SidebarContent>
+        <SidebarFooter className="border-warm-200/80 border-t p-3">
+          <AdminSidebarUserMenu
+            currentUser={currentUser}
+            onOpenLogoutDialog={() => setIsLogoutDialogOpen(true)}
           />
-
-          {/* Drawer Pane */}
-          <div className="relative z-10 w-72 max-w-[85vw] flex-1 shadow-2xl">
-            {renderSidebarContent(false, onCloseMobile)}
-          </div>
-        </div>
-      ) : null}
+        </SidebarFooter>
+        <SidebarRail />
+      </Sidebar>
 
       {/* Logout Confirmation Dialog (shadcn AlertDialog) */}
       <AlertDialog open={isLogoutDialogOpen} onOpenChange={setIsLogoutDialogOpen}>
@@ -129,6 +82,6 @@ export function AdminSidebar({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </TooltipProvider>
+    </>
   );
 }

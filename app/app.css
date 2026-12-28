@@ -76,6 +76,14 @@
   --color-status-rejected-text: var(--status-rejected-text);
   --color-status-rejected-dot: var(--status-rejected-dot);
   --color-status-rejected-solid: var(--status-rejected-solid);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -127,6 +135,14 @@
   --status-rejected-text: oklch(0.415 0.115 16);
   --status-rejected-dot: oklch(0.605 0.17 18);
   --status-rejected-solid: oklch(0.515 0.155 18);
+  --sidebar: #ffffff;
+  --sidebar-foreground: #191b24;
+  --sidebar-primary: #ff6b4a;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f4ece1;
+  --sidebar-accent-foreground: #191b24;
+  --sidebar-border: #e8dbcb;
+  --sidebar-ring: #ff6b4a;
   --radius: 0.625rem;
 }
 
@@ -175,6 +191,14 @@
   --status-rejected-text: oklch(0.895 0.055 16);
   --status-rejected-dot: oklch(0.715 0.155 18);
   --status-rejected-solid: oklch(0.575 0.16 18);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.439 0 0);
 }
 
 @layer base {
