@@ -25,7 +25,9 @@ export async function loader({ request }: Route.LoaderArgs) {
 
   const url = new URL(request.url);
   const redirectTo = url.searchParams.get('redirectTo') || '/dashboard';
-  return { redirectTo };
+  const notice: 'password-changed' | null =
+    url.searchParams.get('notice') === 'password-changed' ? 'password-changed' : null;
+  return { redirectTo, notice };
 }
 
 type LoginActionData = {
@@ -89,6 +91,7 @@ export default function LoginPage({ loaderData, actionData }: Route.ComponentPro
     <div className="animate-in fade-in-50 zoom-in-95 w-full max-w-md duration-200">
       <LoginCard
         redirectTo={loaderData.redirectTo}
+        notice={loaderData.notice}
         error={actionData?.error}
         fieldErrors={actionData?.fieldErrors}
         isSubmitting={isSubmitting}

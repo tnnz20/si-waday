@@ -21,19 +21,19 @@ Wadah Aspirasi & Aduan Warga — **Latest Release:** [`v0.2.1`](https://github.c
 .
 ├── .github/workflows/     # CI/CD release deployment workflow (deploy.yml)
 ├── app/
-│   ├── components/        # Domain widgets (aspiration, dashboard/admin, home, layout, shared, ui)
+│   ├── components/        # Domain widgets (aspiration, dashboard/admin, home, layout, settings, shared, ui)
 │   ├── constants/         # Application constants & datasets (tapin, admin-data, navigation, faq)
 │   ├── db/
 │   │   ├── migrations/    # Generated Drizzle SQL migrations
 │   │   ├── schema/        # PostgreSQL table & relation definitions
 │   │   └── index.server.ts# Drizzle database singleton
 │   ├── hooks/             # Custom React hooks
-│   ├── layouts/           # Route shell layouts with <Outlet />
-│   ├── lib/               # Server & shared helpers (auth, session, ticket, audit, upload, logger, maps)
+│   ├── layouts/           # Route shell layouts with <Outlet /> (home, form, auth, settings, admin)
+│   ├── lib/               # Server & shared helpers (auth, session, settings, ticket, audit, upload, logger, maps)
 │   ├── middleware/        # React Router server middleware
-│   ├── routes/            # Route modules (home, auth/*, form/*, dashboard/*)
-│   ├── schema/            # Zod validation schemas (auth.ts, form.ts, ticket.ts, user.ts)
-│   ├── types/             # Shared TypeScript interfaces & types
+│   ├── routes/            # Route modules (home, auth/*, form/*, settings/*, dashboard/*)
+│   ├── schema/            # Zod validation schemas (auth.ts, form.ts, settings.ts, ticket.ts, user.ts)
+│   ├── types/             # Shared TypeScript interfaces & types (aspiration.ts, settings.ts, ui.ts)
 │   ├── app.css            # Tailwind CSS v4 theme tokens & styles
 │   ├── root.tsx           # Root HTML document shell & middleware registration
 │   └── routes.ts          # Route manifest configuration

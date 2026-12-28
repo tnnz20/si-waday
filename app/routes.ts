@@ -13,6 +13,11 @@ export default [
     route('auth/login', 'routes/auth/login.tsx'),
     route('auth/logout', 'routes/auth/logout.tsx'),
   ]),
+  layout('layouts/settings-layout.tsx', [
+    route('settings', 'routes/settings/index.tsx'),
+    route('settings/profile', 'routes/settings/profile.tsx'),
+    route('settings/password', 'routes/settings/password.tsx'),
+  ]),
   layout('layouts/admin-layout.tsx', [
     route('dashboard', 'routes/dashboard/overview.tsx'),
     ...prefix('dashboard/complaints', [

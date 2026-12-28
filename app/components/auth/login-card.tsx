@@ -7,10 +7,11 @@ import { Input } from '~/components/ui/input';
 import { cn } from '~/lib/utils';
 import { loginSchema } from '~/schema/auth';
 
-import { Eye, EyeOff, KeyRound, Loader2, Lock, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, Eye, EyeOff, KeyRound, Loader2, Lock, ShieldCheck } from 'lucide-react';
 
 export interface LoginCardProps {
   redirectTo: string;
+  notice?: 'password-changed' | null;
   error?: string;
   fieldErrors?: {
     identifier?: string;
@@ -21,6 +22,7 @@ export interface LoginCardProps {
 
 export function LoginCard({
   redirectTo,
+  notice,
   error,
   fieldErrors,
   isSubmitting = false,
@@ -91,6 +93,17 @@ export function LoginCard({
       <CardContent>
         <Form method="post" noValidate onSubmit={handleSubmit} className="space-y-4">
           <input type="hidden" name="redirectTo" value={redirectTo} />
+
+          {/* Password Changed Notice Banner */}
+          {!visibleError && notice === 'password-changed' ? (
+            <div className="animate-in fade-in flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-800">
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+              <span>
+                Kata sandi berhasil diperbarui. Silakan masuk kembali menggunakan kata sandi baru
+                Anda.
+              </span>
+            </div>
+          ) : null}
 
           {/* Error Notification Banner */}
           {visibleError ? (

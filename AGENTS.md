@@ -20,7 +20,8 @@
 │   │   ├── home/              # Landing page sections & presentation widgets (hero, stats, features, faq)
 │   │   ├── layout/            # Structural layout blocks (navbar, footer, admin-sidebar, breadcrumbs)
 │   │   │   └── admin-sidebar/ # Decomposed sidebar subcomponents (header, nav, user-menu, types)
-│   │   ├── shared/            # Reusable UI components shared across 2+ routes (table-pagination, status-pill, ticket-status-badge, account-status-badge)
+│   │   ├── settings/          # Account settings widgets (settings-sidebar, profile-settings-form, password-settings-form)
+│   │   ├── shared/            # Reusable UI components shared across 2+ routes (table-pagination, status-pill, ticket-status-badge, account-status-badge, logout-confirm-dialog)
 │   │   └── ui/                # shadcn/ui primitive components (button, dialog, sonner, input, avatar, tooltip, etc.)
 │   ├── constants/             # Static constants & datasets (aspirations.ts, faq.ts, navigation.ts, tapin.ts, admin-data.ts)
 │   ├── db/
@@ -28,16 +29,17 @@
 │   │   ├── schema/            # Drizzle table schema definitions (*.ts)
 │   │   └── index.server.ts    # Drizzle client singleton with discrete credentials
 │   ├── hooks/                 # Custom React client hooks (use-ticket-survey.ts, use-ticket-table-pagination.ts)
-│   ├── layouts/               # Route shell layouts with <Outlet /> (home-layout.tsx, form-layout.tsx, admin-layout.tsx, auth-layout.tsx)
-│   ├── lib/                   # Helpers (cn(), logger.server.ts, auth.server.ts, session.server.ts, upload.server.ts, audit.server.ts, ticket.server.ts, ticket-form.ts, image-compressor.ts, map-utils.ts)
+│   ├── layouts/               # Route shell layouts with <Outlet /> (home-layout.tsx, form-layout.tsx, admin-layout.tsx, auth-layout.tsx, settings-layout.tsx)
+│   ├── lib/                   # Helpers (cn(), logger.server.ts, auth.server.ts, session.server.ts, settings.server.ts, upload.server.ts, audit.server.ts, ticket.server.ts, ticket-form.ts, image-compressor.ts, map-utils.ts)
 │   ├── middleware/            # React Router 8 server middlewares (logger.server.ts, auth, etc.)
 │   ├── routes/                # Route modules (loaders, actions, page components)
 │   │   ├── auth/              # Auth routes (login.tsx, logout.tsx)
 │   │   ├── dashboard/         # Nested dashboard routes (overview, complaints, aspirations, satisfaction, users-*, users-*-detail)
 │   │   ├── form/              # Dedicated public form & receipt routes (aspiration.tsx, complaint.tsx, success.tsx)
+│   │   ├── settings/          # Authenticated account settings routes (index.tsx, profile.tsx, password.tsx)
 │   │   └── home.tsx           # Landing page route
-│   ├── schema/                # Zod validation schemas (auth.ts, form.ts, user.ts)
-│   ├── types/                 # Shared TypeScript interfaces & types (aspiration.ts, ui.ts)
+│   ├── schema/                # Zod validation schemas (auth.ts, form.ts, settings.ts, ticket.ts, user.ts)
+│   ├── types/                 # Shared TypeScript interfaces & types (aspiration.ts, settings.ts, ui.ts)
 │   ├── app.css                # Tailwind CSS v4 imports, theme tokens & shadcn variables
 │   ├── root.tsx               # Root document layout, HTML shell, and global middleware
 │   └── routes.ts              # Route manifest & URL configuration
@@ -87,6 +89,11 @@
     route('auth/login', 'routes/auth/login.tsx'),
     route('auth/logout', 'routes/auth/logout.tsx'),
   ]),
+  layout('layouts/settings-layout.tsx', [
+    route('settings', 'routes/settings/index.tsx'),
+    route('settings/profile', 'routes/settings/profile.tsx'),
+    route('settings/password', 'routes/settings/password.tsx'),
+  ]),
   layout('layouts/admin-layout.tsx', [
     route('dashboard', 'routes/dashboard/overview.tsx'),
     ...prefix('dashboard/complaints', [
@@ -126,7 +133,7 @@
   - Registered via `layout(...)` in `app/routes.ts`.
   - Must render React Router v8 `<Outlet />` to host active child routes.
   - Hosts persistent page chrome (`Navbar`, `Footer`, `AdminSidebar`) and layout-level providers (such as Sonner's `<Toaster />`).
-  - Examples: [`app/layouts/home-layout.tsx`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/app/layouts/home-layout.tsx), [`app/layouts/form-layout.tsx`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/app/layouts/form-layout.tsx), [`app/layouts/admin-layout.tsx`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/app/layouts/admin-layout.tsx), [`app/layouts/auth-layout.tsx`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/app/layouts/auth-layout.tsx).
+  - Examples: [`app/layouts/home-layout.tsx`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/app/layouts/home-layout.tsx), [`app/layouts/form-layout.tsx`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/app/layouts/form-layout.tsx), [`app/layouts/admin-layout.tsx`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/app/layouts/admin-layout.tsx), [`app/layouts/auth-layout.tsx`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/app/layouts/auth-layout.tsx), [`app/layouts/settings-layout.tsx`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/app/layouts/settings-layout.tsx).
 - **`app/components/layout/` (Structural Layout Blocks)**:
   - Reserved for reusable visual layout blocks: `Navbar`, `Footer`, `AdminSidebar`, `Breadcrumbs`.
   - Complex widgets decompose into subdirectories (e.g., `app/components/layout/admin-sidebar/`).
@@ -145,7 +152,7 @@
 
 ### 4. Global Toast Notifications (Sonner)
 
-- Standardized on **shadcn `sonner`** via `<Toaster position="bottom-right" richColors />` mounted inside persistent layout shells (`home-layout.tsx`, `form-layout.tsx`, `admin-layout.tsx`, `auth-layout.tsx`).
+- Standardized on **shadcn `sonner`** via `<Toaster position="bottom-right" richColors />` mounted inside persistent layout shells (`home-layout.tsx`, `form-layout.tsx`, `admin-layout.tsx`, `auth-layout.tsx`, `settings-layout.tsx`).
 - Never build custom floating toast containers or pass toast state down through prop drilling.
 - Dispatch toast notifications imperatively from anywhere:
   ```typescript
