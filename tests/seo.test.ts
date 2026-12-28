@@ -59,9 +59,9 @@ test('buildSeoMeta outputs complete Open Graph and Twitter card metadata', () =>
   assert.equal(byKey.get('og:locale'), 'id_ID');
   assert.equal(byKey.get('og:url'), 'https://siwadai.tapinkab.go.id/form/aspiration');
   assert.equal(byKey.get('og:image'), `https://siwadai.tapinkab.go.id${OG_IMAGE_PATH}`);
-  assert.equal(byKey.get('og:image:width'), '1200');
-  assert.equal(byKey.get('og:image:height'), '630');
-  assert.equal(byKey.get('twitter:card'), 'summary_large_image');
+  assert.equal(byKey.get('og:image:width'), '512');
+  assert.equal(byKey.get('og:image:height'), '512');
+  assert.equal(byKey.get('twitter:card'), 'summary');
   assert.equal(byKey.get('twitter:image'), `https://siwadai.tapinkab.go.id${OG_IMAGE_PATH}`);
 });
 
@@ -94,8 +94,8 @@ test('brand vector, favicon, app icon, manifest, and OG assets exist with valid 
     height: 512,
   });
   assert.deepEqual(readPngDimensions(path.join(publicDir, 'og-image.png')), {
-    width: 1200,
-    height: 630,
+    width: 512,
+    height: 512,
   });
 
   const manifest = JSON.parse(
