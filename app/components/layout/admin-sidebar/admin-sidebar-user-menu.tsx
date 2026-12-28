@@ -20,6 +20,7 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 
+import { USER_ROLE_LABELS } from '@/constants/admin-data';
 import { SETTINGS_LINKS } from '@/constants/navigation';
 
 import { ChevronsUpDown, KeyRound, LogOut, User } from 'lucide-react';
@@ -40,16 +41,7 @@ export function AdminSidebarUserMenu({
   const avatarUrl = currentUser?.avatarUrl ?? null;
   const initials = getInitials(userName);
 
-  const userRoleLabel =
-    userRole === 'admin'
-      ? 'Administrator Utama'
-      : userRole === 'moderator'
-        ? 'Moderator Regional'
-        : userRole === 'dprd'
-          ? 'Anggota DPRD Tapin'
-          : userRole === 'dpr'
-            ? 'Anggota DPR RI'
-            : 'Pengguna';
+  const userRoleLabel = USER_ROLE_LABELS[userRole] ?? 'Pengguna';
 
   const handleMobileClose = () => {
     if (isMobile) {

@@ -11,6 +11,15 @@ function isNodeNotFound(error: unknown): boolean {
   return Boolean(error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT');
 }
 
+function attachRefreshedCookies(headers: Headers, refreshedHeaders?: Headers): Headers {
+  if (refreshedHeaders) {
+    for (const cookie of refreshedHeaders.getSetCookie()) {
+      headers.append('Set-Cookie', cookie);
+    }
+  }
+  return headers;
+}
+
 export async function loader({ request, params }: Route.LoaderArgs) {
   const category = params.category ?? '';
   const filename = params.filename ?? '';
@@ -47,7 +56,10 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     if (!allowed) {
       return new Response('Forbidden', {
         status: 403,
-        headers: { 'Cache-Control': 'no-store' },
+        headers: attachRefreshedCookies(
+          new Headers({ 'Cache-Control': 'no-store' }),
+          refreshedHeaders
+        ),
       });
     }
   }
@@ -59,13 +71,19 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     if (isNodeNotFound(error)) {
       return new Response('Not Found', {
         status: 404,
-        headers: { 'Cache-Control': 'no-store' },
+        headers: attachRefreshedCookies(
+          new Headers({ 'Cache-Control': 'no-store' }),
+          refreshedHeaders
+        ),
       });
     }
     console.error('Failed to read uploaded file:', error);
     return new Response('Internal Server Error', {
       status: 500,
-      headers: { 'Cache-Control': 'no-store' },
+      headers: attachRefreshedCookies(
+        new Headers({ 'Cache-Control': 'no-store' }),
+        refreshedHeaders
+      ),
     });
   }
 
@@ -84,11 +102,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     headers.set('Cache-Control', 'public, max-age=3600');
   }
 
-  if (refreshedHeaders) {
-    for (const cookie of refreshedHeaders.getSetCookie()) {
-      headers.append('Set-Cookie', cookie);
-    }
-  }
+  attachRefreshedCookies(headers, refreshedHeaders);
 
   return new Response(new Uint8Array(fileBuffer), { status: 200, headers });
 }

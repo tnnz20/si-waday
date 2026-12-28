@@ -25,13 +25,12 @@ export const meta: Route.MetaFunction = () => [
 
 export async function loader({ request }: Route.LoaderArgs) {
   const authResult = await requireAuth(request);
-  const payload = { currentUser: authResult.user };
 
   if (authResult.headers) {
-    return Response.json(payload, { headers: authResult.headers });
+    return Response.json(null, { headers: authResult.headers });
   }
 
-  return payload;
+  return null;
 }
 
 function ScrollToTop() {

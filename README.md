@@ -31,7 +31,7 @@ Wadah Aspirasi & Aduan Warga — **Latest Release:** [`v0.2.1`](https://github.c
 │   ├── layouts/           # Route shell layouts with <Outlet /> (home, form, auth, settings, admin)
 │   ├── lib/               # Server & shared helpers (auth, session, settings, ticket, audit, upload, logger, maps)
 │   ├── middleware/        # React Router server middleware
-│   ├── routes/            # Route modules (home, auth/*, form/*, settings/*, dashboard/*)
+│   ├── routes/            # Route modules (home, auth/*, form/*, settings/*, dashboard/*, uploads.tsx)
 │   ├── schema/            # Zod validation schemas (auth.ts, form.ts, settings.ts, ticket.ts, user.ts)
 │   ├── types/             # Shared TypeScript interfaces & types (aspiration.ts, settings.ts, ui.ts)
 │   ├── app.css            # Tailwind CSS v4 theme tokens & styles
@@ -81,7 +81,7 @@ Wadah Aspirasi & Aduan Warga — **Latest Release:** [`v0.2.1`](https://github.c
 cp .env.example .env
 ```
 
-Review `.env` and configure `JWT_SECRET`, `ADMIN_*`, `DEFAULT_USER_PASSWORD`, and discrete `POSTGRES_*` credentials. Leave `SSH_*` / `SSH_POSTGRES_*` blank unless running remote `--ssh` migrations or seeds.
+Review `.env` and configure `JWT_SECRET`, `ADMIN_*`, `DEFAULT_USER_PASSWORD`, and discrete `POSTGRES_*` credentials. Optionally set `UPLOAD_DIR` to override the default `./storage/uploads` directory. Leave `SSH_*` / `SSH_POSTGRES_*` blank unless running remote `--ssh` migrations or seeds.
 
 ### 2. Start PostgreSQL Container
 

@@ -30,6 +30,8 @@ import type {
   SettingsFieldErrors,
 } from '@/types/settings';
 
+import { USER_ROLE_LABELS } from '@/constants/admin-data';
+
 import { Camera, Check, CheckCircle2, Copy, Loader2, ShieldCheck } from 'lucide-react';
 
 interface ProfileSettingsFormProps {
@@ -37,19 +39,13 @@ interface ProfileSettingsFormProps {
 }
 
 const ALLOWED_AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-const MAX_AVATAR_BYTES = 2 * 1024 * 1024; // 2 MB
+const MAX_AVATAR_BYTES = 2 * 1024 * 1024; // 2 MB after compression
+const MAX_RAW_AVATAR_BYTES = 15 * 1024 * 1024; // 15 MB raw input guard before compression
 
 const READ_ONLY_INPUT_CLASS =
   'border-warm-200 bg-warm-100/70 text-slate-600 cursor-not-allowed disabled:opacity-100';
 const FIELD_ERROR_CLASS = 'text-2xs font-semibold text-rose-500';
 const INPUT_ERROR_CLASS = 'border-rose-500 focus-visible:ring-rose-500';
-
-const ROLE_LABELS: Record<SelfProfileData['role'], string> = {
-  admin: 'Administrator Utama',
-  moderator: 'Moderator Regional',
-  dprd: 'Anggota DPRD Tapin',
-  dpr: 'Anggota DPR RI',
-};
 
 const GENDER_OPTIONS = [
   { value: 'male', label: 'Laki-laki' },
@@ -97,17 +93,18 @@ export function ProfileSettingsForm({ profile }: ProfileSettingsFormProps) {
   const lastAvatarToastedAtRef = useRef<number | undefined>(undefined);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  // Sync controlled inputs whenever the loader delivers fresh data after revalidation.
+  // Sync only fields whose server value actually changed so avatar revalidation
+  // never wipes unsaved edits in other inputs.
   if (profile !== prevProfile) {
     setPrevProfile(profile);
-    setFullName(profile.fullName);
-    setEmail(profile.email);
-    setGender(profile.gender);
-    setPhone(profile.phone ?? '');
-    setBio(profile.bio ?? '');
-    setSlug(profile.slug);
-    setPosition(profile.position ?? '');
-    if (previewUrl) {
+    if (profile.fullName !== prevProfile.fullName) setFullName(profile.fullName);
+    if (profile.email !== prevProfile.email) setEmail(profile.email);
+    if (profile.gender !== prevProfile.gender) setGender(profile.gender);
+    if (profile.phone !== prevProfile.phone) setPhone(profile.phone ?? '');
+    if (profile.bio !== prevProfile.bio) setBio(profile.bio ?? '');
+    if (profile.slug !== prevProfile.slug) setSlug(profile.slug);
+    if (profile.position !== prevProfile.position) setPosition(profile.position ?? '');
+    if (profile.avatarUrl !== prevProfile.avatarUrl && previewUrl) {
       setPreviewUrl(null);
     }
   }
@@ -206,18 +203,29 @@ export function ProfileSettingsForm({ profile }: ProfileSettingsFormProps) {
       return;
     }
 
-    if (file.size > MAX_AVATAR_BYTES) {
+    if (file.size > MAX_RAW_AVATAR_BYTES) {
       toast.error('Ukuran file terlalu besar', {
-        description: 'Ukuran foto profil maksimal 2 MB.',
+        description: 'Ukuran file gambar maksimal 15 MB sebelum kompresi.',
       });
       event.target.value = '';
       return;
     }
 
-    const compressed = await compressImageFile(file, {
-      maxDimension: 512,
-      quality: 0.85,
-    });
+    let compressed: Awaited<ReturnType<typeof compressImageFile>>;
+    try {
+      compressed = await compressImageFile(file, {
+        maxDimension: 512,
+        quality: 0.85,
+      });
+    } catch {
+      toast.error('Gagal memproses gambar', {
+        description: 'Pastikan file gambar tidak rusak dan coba lagi.',
+      });
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+      return;
+    }
 
     if (compressed.file.size > MAX_AVATAR_BYTES) {
       if (compressed.previewUrl.startsWith('blob:')) {
@@ -769,7 +777,7 @@ export function ProfileSettingsForm({ profile }: ProfileSettingsFormProps) {
 
               <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 lg:justify-start">
                 <Badge className="bg-accent-50 text-accent-700 border-accent-200 text-xs-tight font-bold">
-                  {ROLE_LABELS[profile.role]}
+                  {USER_ROLE_LABELS[profile.role]}
                 </Badge>
                 <Badge className="text-xs-tight gap-1 border-transparent bg-emerald-100 font-bold text-emerald-800">
                   <CheckCircle2 aria-hidden="true" className="size-3" />

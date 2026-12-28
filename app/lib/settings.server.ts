@@ -129,9 +129,19 @@ export async function updateSelfProfile(
   }
 
   const now = new Date();
+  const isAdmin = liveUser.role === 'admin';
 
   try {
-    if (liveUser.role === 'admin') {
+    let input: {
+      fullName: string;
+      email: string;
+      gender: 'male' | 'female';
+      phone: string | null;
+      bio: string | null;
+    };
+    let adminFields: { slug: string; position: string | null } | null = null;
+
+    if (isAdmin) {
       const parsed = updateAdminSelfProfileSchema.safeParse(rawPayload);
       if (!parsed.success) {
         return {
@@ -141,29 +151,43 @@ export async function updateSelfProfile(
           fieldErrors: extractSettingsFieldErrors(parsed.error),
         };
       }
-
-      const input = parsed.data;
-      const [emailConflict] = await db
-        .select({ id: users.id })
-        .from(users)
-        .where(and(eq(users.email, input.email), isNull(users.deletedAt), ne(users.id, userId)))
-        .limit(1);
-
-      if (emailConflict) {
+      input = parsed.data;
+      adminFields = { slug: parsed.data.slug, position: parsed.data.position };
+    } else {
+      const parsed = updateSelfProfileSchema.safeParse(rawPayload);
+      if (!parsed.success) {
         return {
           ok: false,
           status: 400,
-          error: 'Alamat email tersebut sudah digunakan oleh akun lain.',
-          fieldErrors: { email: 'Alamat email tersebut sudah digunakan oleh akun lain.' },
+          error: 'Mohon periksa kembali isian profil Anda.',
+          fieldErrors: extractSettingsFieldErrors(parsed.error),
         };
       }
+      input = parsed.data;
+    }
 
+    const [emailConflict] = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(and(eq(users.email, input.email), isNull(users.deletedAt), ne(users.id, userId)))
+      .limit(1);
+
+    if (emailConflict) {
+      return {
+        ok: false,
+        status: 400,
+        error: 'Alamat email tersebut sudah digunakan oleh akun lain.',
+        fieldErrors: { email: 'Alamat email tersebut sudah digunakan oleh akun lain.' },
+      };
+    }
+
+    if (adminFields) {
       const [slugConflict] = await db
         .select({ id: userProfiles.id })
         .from(userProfiles)
         .where(
           and(
-            eq(userProfiles.slug, input.slug),
+            eq(userProfiles.slug, adminFields.slug),
             isNull(userProfiles.deletedAt),
             ne(userProfiles.userId, userId)
           )
@@ -178,98 +202,6 @@ export async function updateSelfProfile(
           fieldErrors: { slug: 'Username tersebut sudah digunakan oleh akun lain.' },
         };
       }
-
-      await db.transaction(async (tx) => {
-        await tx
-          .update(users)
-          .set({
-            email: input.email,
-            updatedAt: now,
-          })
-          .where(eq(users.id, userId));
-
-        await tx
-          .update(userProfiles)
-          .set({
-            fullName: input.fullName,
-            slug: input.slug,
-            gender: input.gender,
-            phone: input.phone,
-            bio: input.bio,
-            position: input.position,
-            updatedAt: now,
-          })
-          .where(eq(userProfiles.userId, userId));
-      });
-
-      const identity: AuthUserPayload = {
-        id: liveUser.id,
-        email: input.email,
-        role: liveUser.role,
-        fullName: input.fullName,
-        avatarUrl: liveUser.avatarUrl,
-        regionId: liveUser.regionId,
-      };
-
-      await createAuditLog({
-        actor: identity,
-        action: 'PROFILE_UPDATE',
-        entityId: liveUser.id,
-        targetName: input.fullName,
-        description: 'Pengguna memperbarui data profil akun sendiri.',
-        details: {
-          before: {
-            fullName: liveUser.fullName,
-            slug: liveUser.slug,
-            email: liveUser.email,
-            gender: liveUser.gender,
-            phone: liveUser.phone,
-            bio: liveUser.bio,
-            position: liveUser.position,
-          },
-          after: {
-            fullName: input.fullName,
-            slug: input.slug,
-            email: input.email,
-            gender: input.gender,
-            phone: input.phone,
-            bio: input.bio,
-            position: input.position,
-          },
-        },
-      });
-
-      return {
-        ok: true,
-        message: 'Profil akun berhasil diperbarui.',
-        identity,
-      };
-    }
-
-    const parsed = updateSelfProfileSchema.safeParse(rawPayload);
-    if (!parsed.success) {
-      return {
-        ok: false,
-        status: 400,
-        error: 'Mohon periksa kembali isian profil Anda.',
-        fieldErrors: extractSettingsFieldErrors(parsed.error),
-      };
-    }
-
-    const input = parsed.data;
-    const [emailConflict] = await db
-      .select({ id: users.id })
-      .from(users)
-      .where(and(eq(users.email, input.email), isNull(users.deletedAt), ne(users.id, userId)))
-      .limit(1);
-
-    if (emailConflict) {
-      return {
-        ok: false,
-        status: 400,
-        error: 'Alamat email tersebut sudah digunakan oleh akun lain.',
-        fieldErrors: { email: 'Alamat email tersebut sudah digunakan oleh akun lain.' },
-      };
     }
 
     await db.transaction(async (tx) => {
@@ -288,6 +220,7 @@ export async function updateSelfProfile(
           gender: input.gender,
           phone: input.phone,
           bio: input.bio,
+          ...(adminFields ? { slug: adminFields.slug, position: adminFields.position } : {}),
           updatedAt: now,
         })
         .where(eq(userProfiles.userId, userId));
@@ -302,6 +235,24 @@ export async function updateSelfProfile(
       regionId: liveUser.regionId,
     };
 
+    const beforeSnapshot: Record<string, unknown> = {
+      fullName: liveUser.fullName,
+      email: liveUser.email,
+      gender: liveUser.gender,
+      phone: liveUser.phone,
+      bio: liveUser.bio,
+      ...(adminFields ? { slug: liveUser.slug, position: liveUser.position } : {}),
+    };
+
+    const afterSnapshot: Record<string, unknown> = {
+      fullName: input.fullName,
+      email: input.email,
+      gender: input.gender,
+      phone: input.phone,
+      bio: input.bio,
+      ...(adminFields ? { slug: adminFields.slug, position: adminFields.position } : {}),
+    };
+
     await createAuditLog({
       actor: identity,
       action: 'PROFILE_UPDATE',
@@ -309,20 +260,8 @@ export async function updateSelfProfile(
       targetName: input.fullName,
       description: 'Pengguna memperbarui data profil akun sendiri.',
       details: {
-        before: {
-          fullName: liveUser.fullName,
-          email: liveUser.email,
-          gender: liveUser.gender,
-          phone: liveUser.phone,
-          bio: liveUser.bio,
-        },
-        after: {
-          fullName: input.fullName,
-          email: input.email,
-          gender: input.gender,
-          phone: input.phone,
-          bio: input.bio,
-        },
+        before: beforeSnapshot,
+        after: afterSnapshot,
       },
     });
 
@@ -401,13 +340,23 @@ export async function updateSelfAvatar(
   }
 
   const now = new Date();
-  await db
-    .update(userProfiles)
-    .set({
-      avatarUrl: uploadResult.url,
-      updatedAt: now,
-    })
-    .where(eq(userProfiles.userId, userId));
+  try {
+    await db
+      .update(userProfiles)
+      .set({
+        avatarUrl: uploadResult.url,
+        updatedAt: now,
+      })
+      .where(eq(userProfiles.userId, userId));
+  } catch (error) {
+    await deleteUploadFileByUrl(uploadResult.url);
+    console.error('Failed to persist avatar URL in database:', error);
+    return {
+      ok: false,
+      status: 500,
+      error: 'Terjadi kesalahan saat menyimpan foto profil.',
+    };
+  }
 
   if (liveUser.avatarUrl && liveUser.avatarUrl !== uploadResult.url) {
     await deleteUploadFileByUrl(liveUser.avatarUrl);

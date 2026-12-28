@@ -3,18 +3,18 @@ import { z } from 'zod';
 
 import type { SettingsFieldErrors } from '@/types/settings';
 
-const SLUG_REGEX = /^[a-z0-9][a-z0-9._-]{2,49}$/;
+const SLUG_REGEX = /^[a-z0-9][a-z0-9._-]{1,49}$/;
 const PHONE_REGEX = /^(\+62|62|0)8[0-9]{7,13}$/;
 
 export const selfSlugSchema = z
   .string({ message: 'Username wajib diisi.' })
   .trim()
   .toLowerCase()
-  .min(3, 'Username minimal 3 karakter.')
+  .min(2, 'Username minimal 2 karakter.')
   .max(50, 'Username maksimal 50 karakter.')
   .regex(
     SLUG_REGEX,
-    'Username minimal 3 karakter, hanya huruf kecil, angka, titik, garis bawah, atau tanda hubung.'
+    'Username minimal 2 karakter, hanya huruf kecil, angka, titik, garis bawah, atau tanda hubung.'
   );
 
 /**

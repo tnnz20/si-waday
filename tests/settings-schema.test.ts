@@ -98,6 +98,26 @@ describe('settings Zod schemas', () => {
       assert.ok(errors.slug);
       assert.ok(errors.position);
     }
+
+    const twoCharSlug = updateAdminSelfProfileSchema.safeParse({
+      fullName: 'Administrator Si Wadai',
+      email: 'admin@siwadai.tapinkab.go.id',
+      gender: 'male',
+      slug: 'ab',
+    });
+    assert.equal(twoCharSlug.success, true);
+
+    const oneCharSlug = updateAdminSelfProfileSchema.safeParse({
+      fullName: 'Administrator Si Wadai',
+      email: 'admin@siwadai.tapinkab.go.id',
+      gender: 'male',
+      slug: 'a',
+    });
+    assert.equal(oneCharSlug.success, false);
+    if (!oneCharSlug.success) {
+      const errors = extractSettingsFieldErrors(oneCharSlug.error);
+      assert.equal(errors.slug, 'Username minimal 2 karakter.');
+    }
   });
 
   it('validates changePasswordSchema rules (policy, same-as-current, mismatch)', () => {
