@@ -1,6 +1,7 @@
 import { type RouteConfig, index, layout, prefix, route } from '@react-router/dev/routes';
 
 export default [
+  route('uploads/:category/:filename', 'routes/uploads.tsx'),
   layout('layouts/home-layout.tsx', [index('routes/home.tsx')]),
   layout('layouts/form-layout.tsx', [
     ...prefix('form', [

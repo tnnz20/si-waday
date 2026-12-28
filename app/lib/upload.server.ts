@@ -2,6 +2,27 @@ import * as crypto from 'node:crypto';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 
+export type UploadCategory = 'avatars' | 'ktp' | 'photos' | 'documents';
+export const UPLOAD_CATEGORIES: readonly UploadCategory[] = [
+  'avatars',
+  'ktp',
+  'photos',
+  'documents',
+];
+
+const CONTENT_TYPE_BY_EXT: Record<string, string> = {
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.pdf': 'application/pdf',
+  '.doc': 'application/msword',
+  '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+};
+
+const SAFE_UPLOAD_FILENAME_REGEX = /^[a-zA-Z0-9._-]+$/;
+const UPLOAD_URL_REGEX = /^\/uploads\/(avatars|ktp|photos|documents)\/([^/]+)$/;
+
 const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const ALLOWED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp'];
 const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2 MB
@@ -10,6 +31,55 @@ export interface UploadResult {
   success: boolean;
   url?: string;
   error?: string;
+}
+
+export function getUploadRootDir(): string {
+  return process.env.UPLOAD_DIR
+    ? path.resolve(process.env.UPLOAD_DIR)
+    : path.resolve(process.cwd(), 'storage', 'uploads');
+}
+
+export function getUploadCategoryDir(category: UploadCategory): string {
+  return path.join(getUploadRootDir(), category);
+}
+
+export function resolveUploadFilePath(category: string, filename: string): string | null {
+  if (!UPLOAD_CATEGORIES.includes(category as UploadCategory)) return null;
+  if (
+    !filename ||
+    filename.startsWith('.') ||
+    path.basename(filename) !== filename ||
+    !SAFE_UPLOAD_FILENAME_REGEX.test(filename)
+  ) {
+    return null;
+  }
+
+  const categoryDir = path.resolve(getUploadCategoryDir(category as UploadCategory));
+  const resolved = path.resolve(categoryDir, filename);
+  if (!resolved.startsWith(`${categoryDir}${path.sep}`)) return null;
+
+  return resolved;
+}
+
+export function getUploadContentType(filename: string): string | null {
+  const ext = path.extname(filename).toLowerCase();
+  return CONTENT_TYPE_BY_EXT[ext] ?? null;
+}
+
+export async function deleteUploadFileByUrl(relativeUrl: string | null | undefined): Promise<void> {
+  if (!relativeUrl) return;
+  const match = UPLOAD_URL_REGEX.exec(relativeUrl);
+  if (!match) return;
+
+  const [, category, filename] = match;
+  const fullPath = resolveUploadFilePath(category, filename);
+  if (!fullPath) return;
+
+  try {
+    await fs.unlink(fullPath);
+  } catch {
+    // Ignore missing/locked file during cleanup
+  }
 }
 
 export async function saveAvatarFile(file: File): Promise<UploadResult> {
@@ -44,7 +114,7 @@ export async function saveAvatarFile(file: File): Promise<UploadResult> {
   }
 
   try {
-    const uploadDir = path.join(process.cwd(), 'public', 'uploads', 'avatars');
+    const uploadDir = getUploadCategoryDir('avatars');
     await fs.mkdir(uploadDir, { recursive: true });
 
     const safeFilename = `${crypto.randomUUID()}${ext}`;
@@ -75,14 +145,14 @@ export async function saveAttachmentFile(
       allowedExts: ['.jpg', '.jpeg', '.png', '.webp', '.pdf'],
       allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'],
       requireMime: true,
-      dir: 'ktp',
+      dir: 'ktp' as UploadCategory,
     },
     photo: {
       maxSize: 5 * 1024 * 1024,
       allowedExts: ['.jpg', '.jpeg', '.png', '.webp'],
       allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
       requireMime: true,
-      dir: 'photos',
+      dir: 'photos' as UploadCategory,
     },
     document: {
       maxSize: 10 * 1024 * 1024,
@@ -96,7 +166,7 @@ export async function saveAttachmentFile(
         'image/webp',
       ],
       requireMime: false,
-      dir: 'documents',
+      dir: 'documents' as UploadCategory,
     },
   };
 
@@ -138,7 +208,7 @@ export async function saveAttachmentFile(
   }
 
   try {
-    const uploadDir = path.join(process.cwd(), 'public', 'uploads', config.dir);
+    const uploadDir = getUploadCategoryDir(config.dir);
     await fs.mkdir(uploadDir, { recursive: true });
 
     const safeFilename = `${crypto.randomUUID()}${ext}`;
@@ -169,13 +239,7 @@ function isPersistentUploadUrl(value?: string | null): value is string {
 
 async function cleanupSavedFiles(urls: string[]): Promise<void> {
   for (const relativeUrl of urls) {
-    if (!relativeUrl.startsWith('/uploads/')) continue;
-    try {
-      const fullPath = path.join(process.cwd(), 'public', relativeUrl.replace(/^\//, ''));
-      await fs.unlink(fullPath);
-    } catch {
-      // Ignore unlink cleanup errors
-    }
+    await deleteUploadFileByUrl(relativeUrl);
   }
 }
 

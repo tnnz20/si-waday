@@ -37,8 +37,8 @@ Wadah Aspirasi & Aduan Warga — **Latest Release:** [`v0.2.1`](https://github.c
 │   ├── app.css            # Tailwind CSS v4 theme tokens & styles
 │   ├── root.tsx           # Root HTML document shell & middleware registration
 │   └── routes.ts          # Route manifest configuration
-├── public/
-│   └── uploads/           # Uploaded avatars, KTP, photos & documents
+├── storage/
+│   └── uploads/           # Persistent uploaded avatars, KTP, photos & documents (outside public/)
 ├── scripts/
 │   ├── data/              # Source CSV datasets (dprd-tapin-members.csv, moderators.csv)
 │   ├── csv.ts             # Native Node.js CSV parser

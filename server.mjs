@@ -43,7 +43,13 @@ app.use(
   })
 );
 app.use(publicPath, express.static(assetsBuildDirectory, { maxAge: '1h' }));
-app.use(express.static('public', { maxAge: '1h' }));
+const publicStatic = express.static('public', { maxAge: '1h' });
+app.use((req, res, next) => {
+  if (req.path === '/uploads' || req.path.startsWith('/uploads/')) {
+    return next();
+  }
+  return publicStatic(req, res, next);
+});
 app.use('/.well-known', express.static(path.join(assetsBuildDirectory, '.well-known')));
 app.use(morgan('tiny'));
 app.all(

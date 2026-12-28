@@ -7,16 +7,12 @@ import {
   updateSelfProfileSchema,
 } from '@/schema/settings';
 import { and, eq, isNull, ne } from 'drizzle-orm';
-import * as fs from 'node:fs/promises';
-import * as path from 'node:path';
 
 import { createAuditLog } from '@/lib/audit.server';
 import { type AuthUserPayload, hashPassword, verifyPassword } from '@/lib/auth.server';
-import { saveAvatarFile } from '@/lib/upload.server';
+import { deleteUploadFileByUrl, saveAvatarFile } from '@/lib/upload.server';
 
 import type { SelfProfileData, SettingsFieldErrors } from '@/types/settings';
-
-const AVATAR_UPLOAD_ROOT = path.resolve(process.cwd(), 'public', 'uploads', 'avatars');
 
 function extractUniqueConstraintError(
   error: unknown
@@ -44,24 +40,6 @@ function extractUniqueConstraintError(
     field: 'email',
     message: 'Alamat email tersebut sudah digunakan oleh akun lain.',
   };
-}
-
-async function safeUnlinkOldAvatar(oldUrl: string | null, nextUrl: string): Promise<void> {
-  if (!oldUrl || oldUrl === nextUrl || !oldUrl.startsWith('/uploads/avatars/')) {
-    return;
-  }
-
-  const filename = path.basename(oldUrl);
-  if (!filename || filename === '.' || filename === '..') return;
-
-  const resolved = path.resolve(AVATAR_UPLOAD_ROOT, filename);
-  if (!resolved.startsWith(`${AVATAR_UPLOAD_ROOT}${path.sep}`)) return;
-
-  try {
-    await fs.unlink(resolved);
-  } catch {
-    // Ignore missing/locked legacy avatar file during cleanup
-  }
 }
 
 export async function getSelfProfile(userId: string): Promise<SelfProfileData | null> {
@@ -431,7 +409,9 @@ export async function updateSelfAvatar(
     })
     .where(eq(userProfiles.userId, userId));
 
-  await safeUnlinkOldAvatar(liveUser.avatarUrl, uploadResult.url);
+  if (liveUser.avatarUrl && liveUser.avatarUrl !== uploadResult.url) {
+    await deleteUploadFileByUrl(liveUser.avatarUrl);
+  }
 
   const identity: AuthUserPayload = {
     id: liveUser.id,

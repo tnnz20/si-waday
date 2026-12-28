@@ -43,8 +43,8 @@
 │   ├── app.css                # Tailwind CSS v4 imports, theme tokens & shadcn variables
 │   ├── root.tsx               # Root document layout, HTML shell, and global middleware
 │   └── routes.ts              # Route manifest & URL configuration
-├── public/
-│   └── uploads/               # User & citizen uploaded files (avatars/, ktp/, photos/, documents/)
+├── storage/
+│   └── uploads/               # Persistent uploaded files outside public/ (avatars/, ktp/, photos/, documents/)
 ├── scripts/
 │   ├── data/                  # Source CSV datasets (dprd-tapin-members.csv, moderators.csv)
 │   ├── csv.ts                 # Native Node.js CSV parsing utility
@@ -179,10 +179,12 @@
   - Image uploads (`IdentityStep` KTP & `PhotoDropzone`) run canvas WebP/JPEG downscaling via `compressImageFile()` in [`app/lib/image-compressor.ts`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/app/lib/image-compressor.ts) before creating object preview URLs.
   - Always verify whether an existing preview URL begins with `blob:`, and revoke obsolete URLs via `URL.revokeObjectURL(url)` on replacement, removal, or unmount (`useRevokeBlobUrlsOnUnmount`).
   - Document uploaders (`SupportingDocumentField`) must clear both `File` state and `<input type="file">` ref `.value` on delete or validation failure so deleted files cannot re-upload.
-- **Server-Side File Persistence (`app/lib/upload.server.ts`)**:
-  - `saveAvatarFile()` validates avatar uploads against `image/jpeg`, `image/png`, `image/webp` (max 2MB) and saves to `public/uploads/avatars/`.
-  - `saveAttachmentFile()` & `extractTicketAttachments()` validate citizen ticket uploads across `ktp` (`public/uploads/ktp/`, max 5MB), `photo` (`public/uploads/photos/`, max 5MB), and `document` (`public/uploads/documents/`, max 10MB), reject invalid MIME types or ephemeral `blob:` URLs, and roll back partial saved files cleanly when any attachment fails.
-  - Generates secure random UUID filenames to prevent collisions and path traversal attacks.
+- **Server-Side File Persistence (`app/lib/upload.server.ts` & `app/routes/uploads.tsx`)**:
+  - Uploaded files are stored outside `public/` under `storage/uploads/` (overridable via `UPLOAD_DIR`; mounted as `uploads-data:/app/storage/uploads` in `compose.yaml`) and served through the resource route `/uploads/:category/:filename` ([`app/routes/uploads.tsx`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/app/routes/uploads.tsx)).
+  - `server.mjs` skips `express.static('public')` for `/uploads/*` so private attachments (`ktp`, `photos`, `documents`) always require authentication + `canUserAccessTicketAttachment()` scope authorization and return `Cache-Control: private, no-store` + `X-Content-Type-Options: nosniff` (while `avatars` remain publicly cacheable).
+  - `saveAvatarFile()` validates avatar uploads against `image/jpeg`, `image/png`, `image/webp` (max 2MB) and saves to `storage/uploads/avatars/`.
+  - `saveAttachmentFile()` & `extractTicketAttachments()` validate citizen ticket uploads across `ktp` (`storage/uploads/ktp/`, max 5MB), `photo` (`storage/uploads/photos/`, max 5MB), and `document` (`storage/uploads/documents/`, max 10MB), reject invalid MIME types or ephemeral `blob:` URLs, and roll back partial saved files cleanly when any attachment fails.
+  - Generates secure random UUID filenames and validates resolved paths via `resolveUploadFilePath()` to prevent collisions and path traversal attacks.
 
 ### 7. Avoid Barrel Files (`bundle-barrel-imports`)
 
