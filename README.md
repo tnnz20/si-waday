@@ -1,6 +1,6 @@
 # Si Wadai
 
-Wadah Aspirasi & Aduan Warga — **Latest Release:** [`v0.2.1`](https://github.com/tnnz20/si-waday/releases/tag/v0.2.1).
+Wadah Aspirasi & Aduan Warga — **Latest Release:** [`v0.3.0`](https://github.com/tnnz20/si-waday/releases/tag/v0.3.0).
 
 ---
 
