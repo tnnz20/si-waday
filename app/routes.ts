@@ -1,6 +1,7 @@
 import { type RouteConfig, index, layout, prefix, route } from '@react-router/dev/routes';
 
 export default [
+  route('uploads/:category/:filename', 'routes/uploads.tsx'),
   layout('layouts/home-layout.tsx', [index('routes/home.tsx')]),
   layout('layouts/form-layout.tsx', [
     ...prefix('form', [
@@ -12,6 +13,11 @@ export default [
   layout('layouts/auth-layout.tsx', [
     route('auth/login', 'routes/auth/login.tsx'),
     route('auth/logout', 'routes/auth/logout.tsx'),
+  ]),
+  layout('layouts/settings-layout.tsx', [
+    route('settings', 'routes/settings/index.tsx'),
+    route('settings/profile', 'routes/settings/profile.tsx'),
+    route('settings/password', 'routes/settings/password.tsx'),
   ]),
   layout('layouts/admin-layout.tsx', [
     route('dashboard', 'routes/dashboard/overview.tsx'),

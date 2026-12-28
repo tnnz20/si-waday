@@ -24,3 +24,9 @@ export const MITRA_AGENCIES: { name: string; href: string }[] = [
   { name: 'Komisi III DPRD (Pembangunan & Infrastruktur)', href: '/form/complaint' },
   { name: 'Sekretariat DPRD Kab. Tapin', href: '/form/aspiration' },
 ];
+
+export const SETTINGS_LINKS = {
+  root: { label: 'Pengaturan', href: '/settings' },
+  profile: { label: 'Profil Akun', href: '/settings/profile' },
+  password: { label: 'Kata Sandi & Keamanan', href: '/settings/password' },
+} as const;

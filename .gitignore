@@ -11,6 +11,8 @@
 # User Uploads
 /public/uploads/*
 !/public/uploads/**/.gitkeep
+/storage/uploads/*
+!/storage/uploads/**/.gitkeep
 
 # Scratch files
 .agents/scratch/

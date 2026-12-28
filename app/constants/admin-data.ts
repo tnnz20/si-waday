@@ -1,4 +1,4 @@
-import type { FeedbackType, TicketDbStatus, TicketType } from '@/db/schema/schema';
+import type { FeedbackType, TicketDbStatus, TicketType, UserRole } from '@/db/schema/schema';
 
 import { KECAMATAN_TAPIN_LIST } from '@/constants/tapin';
 
@@ -230,6 +230,13 @@ export function computeTicketStatusCounts(
   }
   return counts;
 }
+
+export const USER_ROLE_LABELS: Record<UserRole, string> = {
+  admin: 'Administrator Utama',
+  moderator: 'Moderator Regional',
+  dprd: 'Anggota DPRD Tapin',
+  dpr: 'Anggota DPR RI',
+};
 
 export const AUDIT_ACTION_LABELS: Record<string, string> = {
   STATUS_CHANGE: 'Pembaruan Status',

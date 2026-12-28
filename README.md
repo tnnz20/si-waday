@@ -21,24 +21,24 @@ Wadah Aspirasi & Aduan Warga — **Latest Release:** [`v0.2.1`](https://github.c
 .
 ├── .github/workflows/     # CI/CD release deployment workflow (deploy.yml)
 ├── app/
-│   ├── components/        # Domain widgets (aspiration, dashboard/admin, home, layout, shared, ui)
+│   ├── components/        # Domain widgets (aspiration, dashboard/admin, home, layout, settings, shared, ui)
 │   ├── constants/         # Application constants & datasets (tapin, admin-data, navigation, faq)
 │   ├── db/
 │   │   ├── migrations/    # Generated Drizzle SQL migrations
 │   │   ├── schema/        # PostgreSQL table & relation definitions
 │   │   └── index.server.ts# Drizzle database singleton
 │   ├── hooks/             # Custom React hooks
-│   ├── layouts/           # Route shell layouts with <Outlet />
-│   ├── lib/               # Server & shared helpers (auth, session, ticket, audit, upload, logger, maps)
+│   ├── layouts/           # Route shell layouts with <Outlet /> (home, form, auth, settings, admin)
+│   ├── lib/               # Server & shared helpers (auth, session, settings, ticket, audit, upload, logger, maps)
 │   ├── middleware/        # React Router server middleware
-│   ├── routes/            # Route modules (home, auth/*, form/*, dashboard/*)
-│   ├── schema/            # Zod validation schemas (auth.ts, form.ts, ticket.ts, user.ts)
-│   ├── types/             # Shared TypeScript interfaces & types
+│   ├── routes/            # Route modules (home, auth/*, form/*, settings/*, dashboard/*, uploads.tsx)
+│   ├── schema/            # Zod validation schemas (auth.ts, form.ts, settings.ts, ticket.ts, user.ts)
+│   ├── types/             # Shared TypeScript interfaces & types (aspiration.ts, settings.ts, ui.ts)
 │   ├── app.css            # Tailwind CSS v4 theme tokens & styles
 │   ├── root.tsx           # Root HTML document shell & middleware registration
 │   └── routes.ts          # Route manifest configuration
-├── public/
-│   └── uploads/           # Uploaded avatars, KTP, photos & documents
+├── storage/
+│   └── uploads/           # Persistent uploaded avatars, KTP, photos & documents (outside public/)
 ├── scripts/
 │   ├── data/              # Source CSV datasets (dprd-tapin-members.csv, moderators.csv)
 │   ├── csv.ts             # Native Node.js CSV parser
@@ -81,7 +81,7 @@ Wadah Aspirasi & Aduan Warga — **Latest Release:** [`v0.2.1`](https://github.c
 cp .env.example .env
 ```
 
-Review `.env` and configure `JWT_SECRET`, `ADMIN_*`, `DEFAULT_USER_PASSWORD`, and discrete `POSTGRES_*` credentials. Leave `SSH_*` / `SSH_POSTGRES_*` blank unless running remote `--ssh` migrations or seeds.
+Review `.env` and configure `JWT_SECRET`, `ADMIN_*`, `DEFAULT_USER_PASSWORD`, and discrete `POSTGRES_*` credentials. Optionally set `UPLOAD_DIR` to override the default `./storage/uploads` directory. Leave `SSH_*` / `SSH_POSTGRES_*` blank unless running remote `--ssh` migrations or seeds.
 
 ### 2. Start PostgreSQL Container
 

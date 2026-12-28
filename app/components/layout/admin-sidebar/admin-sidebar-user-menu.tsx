@@ -1,9 +1,9 @@
-import { toast } from 'sonner';
+import { Link } from 'react-router';
 
 import type { AuthUserPayload } from '@/lib/auth.server';
 import { cn, getInitials } from '@/lib/utils';
 
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,7 +20,10 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 
-import { ChevronsUpDown, LogOut, User } from 'lucide-react';
+import { USER_ROLE_LABELS } from '@/constants/admin-data';
+import { SETTINGS_LINKS } from '@/constants/navigation';
+
+import { ChevronsUpDown, KeyRound, LogOut, User } from 'lucide-react';
 
 interface AdminSidebarUserMenuProps {
   currentUser?: AuthUserPayload;
@@ -31,22 +34,20 @@ export function AdminSidebarUserMenu({
   currentUser,
   onOpenLogoutDialog,
 }: AdminSidebarUserMenuProps) {
-  const { isMobile } = useSidebar();
+  const { isMobile, setOpenMobile } = useSidebar();
   const userName = currentUser?.fullName || 'Administrator Utama';
   const userEmail = currentUser?.email || 'admin@siwaday.tapinkab.go.id';
   const userRole = currentUser?.role || 'admin';
+  const avatarUrl = currentUser?.avatarUrl ?? null;
   const initials = getInitials(userName);
 
-  const userRoleLabel =
-    userRole === 'admin'
-      ? 'Administrator Utama'
-      : userRole === 'moderator'
-        ? 'Moderator Regional'
-        : userRole === 'dprd'
-          ? 'Anggota DPRD Tapin'
-          : userRole === 'dpr'
-            ? 'Anggota DPR RI'
-            : 'Pengguna';
+  const userRoleLabel = USER_ROLE_LABELS[userRole] ?? 'Pengguna';
+
+  const handleMobileClose = () => {
+    if (isMobile) {
+      setOpenMobile(false);
+    }
+  };
 
   return (
     <SidebarMenu>
@@ -62,6 +63,9 @@ export function AdminSidebarUserMenu({
               aria-label="Menu Profil Pengguna"
             >
               <Avatar className="border-warm-200 h-9 w-9 shrink-0 rounded-xl border shadow-2xs">
+                {avatarUrl ? (
+                  <AvatarImage src={avatarUrl} alt={userName} className="object-cover" />
+                ) : null}
                 <AvatarFallback className="from-accent-500 rounded-xl bg-linear-to-tr to-amber-500 text-xs font-extrabold text-white">
                   {initials}
                 </AvatarFallback>
@@ -85,6 +89,9 @@ export function AdminSidebarUserMenu({
             <DropdownMenuLabel className="p-0 font-normal tracking-normal normal-case">
               <div className="flex items-center gap-2.5 px-2 py-2 text-left text-sm">
                 <Avatar className="border-warm-200 h-9 w-9 shrink-0 rounded-xl border shadow-2xs">
+                  {avatarUrl ? (
+                    <AvatarImage src={avatarUrl} alt={userName} className="object-cover" />
+                  ) : null}
                   <AvatarFallback className="from-accent-500 rounded-xl bg-linear-to-tr to-amber-500 text-xs font-extrabold text-white">
                     {initials}
                   </AvatarFallback>
@@ -102,15 +109,22 @@ export function AdminSidebarUserMenu({
 
             <DropdownMenuGroup>
               <DropdownMenuItem
-                onSelect={() => {
-                  toast.info('Pengaturan Profil', {
-                    description: `${userRoleLabel} • ${userEmail}`,
-                  });
-                }}
-                className="focus:bg-warm-100/80 focus:text-darknavy-900 text-darknavy-900 flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold"
+                asChild
+                className="focus:bg-warm-100/80 focus:text-darknavy-900 text-darknavy-900 flex cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold"
               >
-                <User className="h-4 w-4 shrink-0 text-slate-500" />
-                <span>Profile</span>
+                <Link to={SETTINGS_LINKS.profile.href} onClick={handleMobileClose}>
+                  <User className="h-4 w-4 shrink-0 text-slate-500" />
+                  <span>{SETTINGS_LINKS.profile.label}</span>
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                asChild
+                className="focus:bg-warm-100/80 focus:text-darknavy-900 text-darknavy-900 flex cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold"
+              >
+                <Link to={SETTINGS_LINKS.password.href} onClick={handleMobileClose}>
+                  <KeyRound className="h-4 w-4 shrink-0 text-slate-500" />
+                  <span>Kata Sandi</span>
+                </Link>
               </DropdownMenuItem>
             </DropdownMenuGroup>
 
@@ -118,7 +132,7 @@ export function AdminSidebarUserMenu({
 
             <DropdownMenuItem
               onSelect={onOpenLogoutDialog}
-              className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold text-rose-600 focus:bg-rose-50 focus:text-rose-700"
+              className="flex cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold text-rose-600 focus:bg-rose-50 focus:text-rose-700"
             >
               <LogOut className="h-4 w-4 shrink-0 text-rose-600" />
               <span>Log out</span>

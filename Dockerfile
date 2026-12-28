@@ -32,6 +32,8 @@ COPY --from=builder /app/build ./build
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/server.mjs ./server.mjs
 
+RUN mkdir -p /app/storage/uploads/avatars /app/storage/uploads/ktp /app/storage/uploads/photos /app/storage/uploads/documents
+
 EXPOSE 3000
 
 CMD ["node", "./server.mjs"]

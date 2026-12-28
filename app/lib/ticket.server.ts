@@ -1133,3 +1133,33 @@ export async function handleSurveyAction(formData: FormData): Promise<Response> 
     );
   }
 }
+
+/**
+ * Checks whether an authenticated user is authorized to read a private ticket attachment
+ * (e-KTP, evidence photo, or supporting document) under their role/region/representative scope.
+ */
+export async function canUserAccessTicketAttachment(
+  user: AuthUserPayload,
+  category: 'ktp' | 'photos' | 'documents',
+  publicUrl: string
+): Promise<boolean> {
+  if (user.role === 'admin') {
+    return true;
+  }
+
+  const scopeWhere = await resolveUserTicketScope(user);
+  const attachmentMatch =
+    category === 'ktp'
+      ? eq(tickets.idCardUrl, publicUrl)
+      : category === 'documents'
+        ? eq(tickets.documentUrl, publicUrl)
+        : sql`${tickets.photos} @> ${JSON.stringify([publicUrl])}::jsonb`;
+
+  const [row] = await db
+    .select({ id: tickets.id })
+    .from(tickets)
+    .where(combineConditions(scopeWhere, attachmentMatch))
+    .limit(1);
+
+  return Boolean(row);
+}

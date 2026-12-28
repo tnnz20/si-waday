@@ -1,20 +1,20 @@
 import assert from 'node:assert/strict';
-import fs from 'node:fs/promises';
 import path from 'node:path';
 import test from 'node:test';
 
-import { extractTicketAttachments, saveAttachmentFile } from '../app/lib/upload.server';
+import {
+  deleteUploadFileByUrl,
+  extractTicketAttachments,
+  getUploadContentType,
+  resolveUploadFilePath,
+  saveAttachmentFile,
+} from '../app/lib/upload.server';
 
 const createdFiles: string[] = [];
 
 test.after(async () => {
   for (const relativePath of createdFiles) {
-    try {
-      const fullPath = path.join(process.cwd(), 'public', relativePath.replace(/^\//, ''));
-      await fs.unlink(fullPath);
-    } catch {
-      // ignore
-    }
+    await deleteUploadFileByUrl(relativePath);
   }
 });
 
@@ -85,4 +85,30 @@ test('extractTicketAttachments returns errors and cleans up saved files if any a
   assert.equal(result.errors.length, 1);
   assert.equal(result.idCardUrl, null);
   assert.deepEqual(result.photos, []);
+});
+
+test('resolveUploadFilePath allows valid storage files and blocks traversal or invalid categories', () => {
+  const valid = resolveUploadFilePath('ktp', 'abc-123.jpg');
+  assert.ok(valid);
+  assert.ok(valid.endsWith(path.join('storage', 'uploads', 'ktp', 'abc-123.jpg')));
+
+  assert.equal(resolveUploadFilePath('ktp', '../package.json'), null);
+  assert.equal(resolveUploadFilePath('ktp', 'nested/file.jpg'), null);
+  assert.equal(resolveUploadFilePath('ktp', '.hidden'), null);
+  assert.equal(resolveUploadFilePath('unknown', 'abc-123.jpg'), null);
+});
+
+test('getUploadContentType allows only approved extensions and rejects dangerous types', () => {
+  assert.equal(getUploadContentType('photo.jpg'), 'image/jpeg');
+  assert.equal(getUploadContentType('photo.png'), 'image/png');
+  assert.equal(getUploadContentType('photo.webp'), 'image/webp');
+  assert.equal(getUploadContentType('doc.pdf'), 'application/pdf');
+  assert.equal(getUploadContentType('doc.doc'), 'application/msword');
+  assert.equal(
+    getUploadContentType('doc.docx'),
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+  );
+  assert.equal(getUploadContentType('xss.html'), null);
+  assert.equal(getUploadContentType('icon.svg'), null);
+  assert.equal(getUploadContentType('script.js'), null);
 });

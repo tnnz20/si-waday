@@ -9,62 +9,6 @@
 
 ---
 
-## Directory Structure & Responsibilities
-
-```text
-.
-├── app/
-│   ├── components/
-│   │   ├── dashboard/admin/   # Admin dashboard widgets & tab views (overview, aspirations, complaints, satisfaction, ticket-detail/*, user tables & modals)
-│   │   ├── aspiration/        # Multi-step wizard widgets (identity, proposal, complaint, map-picker, photo-dropzone, region-selector, document-field, feedback-dialog, submission-success-card)
-│   │   ├── home/              # Landing page sections & presentation widgets (hero, stats, features, faq)
-│   │   ├── layout/            # Structural layout blocks (navbar, footer, admin-sidebar, breadcrumbs)
-│   │   │   └── admin-sidebar/ # Decomposed sidebar subcomponents (header, nav, user-menu, types)
-│   │   ├── shared/            # Reusable UI components shared across 2+ routes (table-pagination, status-pill, ticket-status-badge, account-status-badge)
-│   │   └── ui/                # shadcn/ui primitive components (button, dialog, sonner, input, avatar, tooltip, etc.)
-│   ├── constants/             # Static constants & datasets (aspirations.ts, faq.ts, navigation.ts, tapin.ts, admin-data.ts)
-│   ├── db/
-│   │   ├── migrations/        # Generated SQL migrations and metadata snapshots
-│   │   ├── schema/            # Drizzle table schema definitions (*.ts)
-│   │   └── index.server.ts    # Drizzle client singleton with discrete credentials
-│   ├── hooks/                 # Custom React client hooks (use-ticket-survey.ts, use-ticket-table-pagination.ts)
-│   ├── layouts/               # Route shell layouts with <Outlet /> (home-layout.tsx, form-layout.tsx, admin-layout.tsx, auth-layout.tsx)
-│   ├── lib/                   # Helpers (cn(), logger.server.ts, auth.server.ts, session.server.ts, upload.server.ts, audit.server.ts, ticket.server.ts, ticket-form.ts, image-compressor.ts, map-utils.ts)
-│   ├── middleware/            # React Router 8 server middlewares (logger.server.ts, auth, etc.)
-│   ├── routes/                # Route modules (loaders, actions, page components)
-│   │   ├── auth/              # Auth routes (login.tsx, logout.tsx)
-│   │   ├── dashboard/         # Nested dashboard routes (overview, complaints, aspirations, satisfaction, users-*, users-*-detail)
-│   │   ├── form/              # Dedicated public form & receipt routes (aspiration.tsx, complaint.tsx, success.tsx)
-│   │   └── home.tsx           # Landing page route
-│   ├── schema/                # Zod validation schemas (auth.ts, form.ts, user.ts)
-│   ├── types/                 # Shared TypeScript interfaces & types (aspiration.ts, ui.ts)
-│   ├── app.css                # Tailwind CSS v4 imports, theme tokens & shadcn variables
-│   ├── root.tsx               # Root document layout, HTML shell, and global middleware
-│   └── routes.ts              # Route manifest & URL configuration
-├── public/
-│   └── uploads/               # User & citizen uploaded files (avatars/, ktp/, photos/, documents/)
-├── scripts/
-│   ├── data/                  # Source CSV datasets (dprd-tapin-members.csv, moderators.csv)
-│   ├── csv.ts                 # Native Node.js CSV parsing utility
-│   ├── db.ts                  # Database connection utility for standalone scripts
-│   ├── migrate.ts             # Programmatic migration runner (supports local & SSH tunnel)
-│   ├── seed.ts                # Master database seeder orchestrator
-│   ├── seed-admin.ts          # Super admin seeder (from .env)
-│   ├── seed-moderators.ts     # Regional moderators seeder (from CSV)
-│   ├── seed-representatives.ts# DPRD & DPR RI representatives seeder (from CSV)
-│   ├── seed-tickets.ts        # Sample citizen tickets & CSAT feedbacks seeder
-│   └── tunnel.ts              # SSH port forwarding utility (ssh2)
-├── tests/                     # Automated unit & integration tests (tsx --test tests/**/*.test.ts)
-├── compose.yaml               # Container configuration for PostgreSQL
-├── Dockerfile                 # Multi-stage production container
-├── drizzle.config.ts          # Drizzle Kit configuration (PostgreSQL dialect)
-├── Makefile                   # Developer task automation
-├── server.mjs                 # Production Express server (trust proxy & ALLOWED_ACTION_ORIGINS)
-└── README.md                  # Project overview and run guides
-```
-
----
-
 ## Rules of Thumb & Engineering Directives
 
 ### 1. Routing & Route Modules (React Router Framework Mode)
@@ -86,6 +30,11 @@
   layout('layouts/auth-layout.tsx', [
     route('auth/login', 'routes/auth/login.tsx'),
     route('auth/logout', 'routes/auth/logout.tsx'),
+  ]),
+  layout('layouts/settings-layout.tsx', [
+    route('settings', 'routes/settings/index.tsx'),
+    route('settings/profile', 'routes/settings/profile.tsx'),
+    route('settings/password', 'routes/settings/password.tsx'),
   ]),
   layout('layouts/admin-layout.tsx', [
     route('dashboard', 'routes/dashboard/overview.tsx'),
@@ -126,7 +75,7 @@
   - Registered via `layout(...)` in `app/routes.ts`.
   - Must render React Router v8 `<Outlet />` to host active child routes.
   - Hosts persistent page chrome (`Navbar`, `Footer`, `AdminSidebar`) and layout-level providers (such as Sonner's `<Toaster />`).
-  - Examples: [`app/layouts/home-layout.tsx`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/app/layouts/home-layout.tsx), [`app/layouts/form-layout.tsx`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/app/layouts/form-layout.tsx), [`app/layouts/admin-layout.tsx`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/app/layouts/admin-layout.tsx), [`app/layouts/auth-layout.tsx`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/app/layouts/auth-layout.tsx).
+  - Examples: [`app/layouts/home-layout.tsx`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/app/layouts/home-layout.tsx), [`app/layouts/form-layout.tsx`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/app/layouts/form-layout.tsx), [`app/layouts/admin-layout.tsx`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/app/layouts/admin-layout.tsx), [`app/layouts/auth-layout.tsx`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/app/layouts/auth-layout.tsx), [`app/layouts/settings-layout.tsx`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/app/layouts/settings-layout.tsx).
 - **`app/components/layout/` (Structural Layout Blocks)**:
   - Reserved for reusable visual layout blocks: `Navbar`, `Footer`, `AdminSidebar`, `Breadcrumbs`.
   - Complex widgets decompose into subdirectories (e.g., `app/components/layout/admin-sidebar/`).
@@ -145,7 +94,7 @@
 
 ### 4. Global Toast Notifications (Sonner)
 
-- Standardized on **shadcn `sonner`** via `<Toaster position="bottom-right" richColors />` mounted inside persistent layout shells (`home-layout.tsx`, `form-layout.tsx`, `admin-layout.tsx`, `auth-layout.tsx`).
+- Standardized on **shadcn `sonner`** via `<Toaster position="bottom-right" richColors />` mounted inside persistent layout shells (`home-layout.tsx`, `form-layout.tsx`, `admin-layout.tsx`, `auth-layout.tsx`, `settings-layout.tsx`).
 - Never build custom floating toast containers or pass toast state down through prop drilling.
 - Dispatch toast notifications imperatively from anywhere:
   ```typescript
@@ -172,10 +121,12 @@
   - Image uploads (`IdentityStep` KTP & `PhotoDropzone`) run canvas WebP/JPEG downscaling via `compressImageFile()` in [`app/lib/image-compressor.ts`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/app/lib/image-compressor.ts) before creating object preview URLs.
   - Always verify whether an existing preview URL begins with `blob:`, and revoke obsolete URLs via `URL.revokeObjectURL(url)` on replacement, removal, or unmount (`useRevokeBlobUrlsOnUnmount`).
   - Document uploaders (`SupportingDocumentField`) must clear both `File` state and `<input type="file">` ref `.value` on delete or validation failure so deleted files cannot re-upload.
-- **Server-Side File Persistence (`app/lib/upload.server.ts`)**:
-  - `saveAvatarFile()` validates avatar uploads against `image/jpeg`, `image/png`, `image/webp` (max 2MB) and saves to `public/uploads/avatars/`.
-  - `saveAttachmentFile()` & `extractTicketAttachments()` validate citizen ticket uploads across `ktp` (`public/uploads/ktp/`, max 5MB), `photo` (`public/uploads/photos/`, max 5MB), and `document` (`public/uploads/documents/`, max 10MB), reject invalid MIME types or ephemeral `blob:` URLs, and roll back partial saved files cleanly when any attachment fails.
-  - Generates secure random UUID filenames to prevent collisions and path traversal attacks.
+- **Server-Side File Persistence (`app/lib/upload.server.ts` & `app/routes/uploads.tsx`)**:
+  - Uploaded files are stored outside `public/` under `storage/uploads/` (overridable via `UPLOAD_DIR`; mounted as `uploads-data:/app/storage/uploads` in `compose.yaml`) and served through the resource route `/uploads/:category/:filename` ([`app/routes/uploads.tsx`](file:///c:/Users/tnnz/Documents/projects/freelancer/si-waday/app/routes/uploads.tsx)).
+  - `server.mjs` skips `express.static('public')` for `/uploads/*` so private attachments (`ktp`, `photos`, `documents`) always require authentication + `canUserAccessTicketAttachment()` scope authorization and return `Cache-Control: private, no-store` + `X-Content-Type-Options: nosniff` (while `avatars` remain publicly cacheable).
+  - `saveAvatarFile()` validates avatar uploads against `image/jpeg`, `image/png`, `image/webp` (max 2MB) and saves to `storage/uploads/avatars/`.
+  - `saveAttachmentFile()` & `extractTicketAttachments()` validate citizen ticket uploads across `ktp` (`storage/uploads/ktp/`, max 5MB), `photo` (`storage/uploads/photos/`, max 5MB), and `document` (`storage/uploads/documents/`, max 10MB), reject invalid MIME types or ephemeral `blob:` URLs, and roll back partial saved files cleanly when any attachment fails.
+  - Generates secure random UUID filenames and validates resolved paths via `resolveUploadFilePath()` to prevent collisions and path traversal attacks.
 
 ### 7. Avoid Barrel Files (`bundle-barrel-imports`)
 
